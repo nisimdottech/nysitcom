@@ -263,6 +263,28 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
     }
   }
 
+  function addTransomWindow({ fixedCoord, start, end, bottom = 2.24, top = 2.58 }) {
+    const midZ = (start + end) * 0.5;
+    const midY = (bottom + top) * 0.5;
+    const w = end - start;
+    const h = top - bottom;
+    const d = WALL_T + 0.03;
+    // Outer sash perimeter + center muntin + frosted glass + brass latch
+    addBox(d, 0.036, w + 0.04, fixedCoord, top - 0.018, midZ, matCreamTrim, { shadow: false });
+    addBox(d, 0.036, w + 0.04, fixedCoord, bottom + 0.018, midZ, matCreamTrim, { shadow: false });
+    addBox(d, h, 0.036, fixedCoord, midY, start + 0.018, matCreamTrim, { shadow: false });
+    addBox(d, h, 0.036, fixedCoord, midY, end - 0.018, matCreamTrim, { shadow: false });
+    addBox(d * 0.5, h - 0.04, 0.028, fixedCoord, midY, midZ, matCreamTrim, { shadow: false });
+    addBox(0.016, 0.024, 0.036, fixedCoord, bottom + 0.032, midZ, matBrass, { shadow: false });
+    const tPane = new THREE.Mesh(
+      new THREE.PlaneGeometry(w - 0.05, h - 0.05),
+      new THREE.MeshPhysicalMaterial({ color: '#e6eef2', transparent: true, opacity: 0.42, roughness: 0.28, side: THREE.DoubleSide })
+    );
+    tPane.rotation.y = Math.PI / 2;
+    tPane.position.set(fixedCoord, midY, midZ);
+    group.add(tPane);
+  }
+
   function addWallWithOpenings({
     axis,
     fixedCoord,
@@ -554,8 +576,12 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
     addBox(0.215, stepTop, 0.84, sx, stepTop * 0.5, -1.75, matCreamTrim, { shadow: false });
     // Overhanging walnut bullnose tread
     addBox(0.24, 0.036, 0.88, sx + 0.01, stepTop + 0.018, -1.75, matWalnut, { shadow: true });
-    // Burgundy carpet runner strip on tread
+    // Burgundy carpet runner strip + brass stair rod on tread
     addBox(0.242, 0.01, 0.46, sx + 0.01, stepTop + 0.039, -1.75, matCarpetRunner, { shadow: false });
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.52, 8), matBrass);
+    rod.rotation.x = Math.PI / 2;
+    rod.position.set(sx + 0.1, stepTop + 0.042, -1.75);
+    group.add(rod);
   }
 
   // West Winder Landing (solid block X: -2.55, Z: -2.7)
@@ -582,6 +608,10 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
     addBox(0.215, 0.2, 0.84, nx, stepTop - 0.1, -3.62, matCreamTrim, { shadow: false });
     addBox(0.24, 0.036, 0.88, nx - 0.01, stepTop + 0.018, -3.62, matWalnut, { shadow: true });
     addBox(0.242, 0.01, 0.46, nx - 0.01, stepTop + 0.039, -3.62, matCarpetRunner, { shadow: false });
+    const nRod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.52, 8), matBrass);
+    nRod.rotation.x = Math.PI / 2;
+    nRod.position.set(nx - 0.1, stepTop + 0.042, -3.62);
+    group.add(nRod);
   }
 
   // Stairwell Center Partition Wall + Banister + Lower & Upper Railings & Balusters
@@ -692,10 +722,12 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
   group.add(beamStair);
   sunbeamMeshes.push(beamStair);
 
-  // Structural Column & Ceiling Timber Beam
+  // Structural Columns & Exposed Red-Brick Kitchen/Living Pillar
   addBox(0.32, CEIL_Y, 0.32, 7.75, CEIL_Y / 2, -5.55, matDarkIron, { collide: true });
   addBox(4.0, 0.22, 0.22, 5.8, CEIL_Y - 0.11, -3.6, matWarmTimber, { ceiling: true });
-  addBox(0.18, CEIL_Y, 0.18, 3.85, CEIL_Y / 2, -3.6, matWarmTimber, { collide: true });
+  addBox(0.34, CEIL_Y, 0.34, 3.85, CEIL_Y / 2, -3.6, matBrick, { collide: true });
+  addBox(0.38, 0.12, 0.38, 3.85, 0.06, -3.6, matWalnut, { shadow: false });
+  addBox(0.4, 0.12, 0.4, 3.85, CEIL_Y - 0.06, -3.6, matWalnut, { ceiling: true, shadow: false });
 
   // Apt 20 Balcony
   addWallWithOpenings({
@@ -762,9 +794,13 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
     start: -6.0,
     end: -3.6,
     mat: matPurpleWall,
-    openings: [{ start: -5.1, end: -4.3, bottom: 0, top: 2.18 }],
+    openings: [
+      { start: -5.1, end: -4.3, bottom: 0, top: 2.18 },
+      { start: -5.1, end: -4.3, bottom: 2.24, top: 2.58 },
+    ],
   });
   addDoorCasing({ axis: 'z', fixedCoord: 3.8, start: -5.1, end: -4.3, top: 2.18, mat: matCreamTrim });
+  addTransomWindow({ fixedCoord: 3.8, start: -5.1, end: -4.3 });
   // 4-wall glazed subway tile wainscot + white molded cap rail
   addBox(1.86, 1.12, 0.03, 2.8, 0.56, -5.91, matBathSubway, { shadow: false });
   addBox(1.86, 0.045, 0.042, 2.8, 1.135, -5.905, matWainscotWhite, { shadow: false });
@@ -797,11 +833,15 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
     mat: matPurpleWall,
     openings: [
       { start: -4.5, end: -3.7, bottom: 0, top: 2.18 },
+      { start: -4.5, end: -3.7, bottom: 2.24, top: 2.58 },
       { start: -0.85, end: -0.05, bottom: 0, top: 2.18 },
+      { start: -0.85, end: -0.05, bottom: 2.24, top: 2.58 },
     ],
   });
   addDoorCasing({ axis: 'z', fixedCoord: 7.8, start: -4.5, end: -3.7, top: 2.18, mat: matCreamTrim });
+  addTransomWindow({ fixedCoord: 7.8, start: -4.5, end: -3.7 });
   addDoorCasing({ axis: 'z', fixedCoord: 7.8, start: -0.85, end: -0.05, top: 2.18, mat: matCreamTrim });
+  addTransomWindow({ fixedCoord: 7.8, start: -0.85, end: -0.05 });
 
   addWallWithOpenings({ axis: 'x', fixedCoord: -5.6, start: 7.8, end: 11.6, mat: matMonicaWall });
   addWallWithOpenings({
@@ -916,11 +956,15 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
     mat: matApt19Wall,
     openings: [
       { start: -1.1, end: -0.3, bottom: 0, top: 2.18 },
+      { start: -1.1, end: -0.3, bottom: 2.24, top: 2.58 },
       { start: 2.4, end: 3.2, bottom: 0, top: 2.18 },
+      { start: 2.4, end: 3.2, bottom: 2.24, top: 2.58 },
     ],
   });
   addDoorCasing({ axis: 'z', fixedCoord: -8.4, start: -1.1, end: -0.3, top: 2.18, mat: matCreamTrim });
+  addTransomWindow({ fixedCoord: -8.4, start: -1.1, end: -0.3 });
   addDoorCasing({ axis: 'z', fixedCoord: -8.4, start: 2.4, end: 3.2, top: 2.18, mat: matCreamTrim });
+  addTransomWindow({ fixedCoord: -8.4, start: 2.4, end: 3.2 });
 
   addWallWithOpenings({
     axis: 'x',

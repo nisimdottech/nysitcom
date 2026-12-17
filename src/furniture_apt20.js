@@ -168,6 +168,21 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
     group.add(hook);
   }
   addFramedArt(createFramedArtTexture('botanical'), 0.44, 0.56, 2.08, 1.44, 1.91, Math.PI, arch.southCutawayMeshes);
+  // Vestibule Glazed Ceramic Umbrella Stand + 2 Folded Umbrellas
+  const umbStand = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.095, 0.42, 16, 1, true),
+    new THREE.MeshStandardMaterial({ color: '#4ea3a6', roughness: 0.3, side: THREE.DoubleSide })
+  );
+  umbStand.position.set(1.24, 0.21, 1.32);
+  group.add(umbStand);
+  for (const [ux, uz, uc, tilt] of [[1.22, 1.3, '#8b2f3c', 0.14], [1.26, 1.34, '#2f4b78', -0.16]]) {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.022, 0.62, 8), new THREE.MeshStandardMaterial({ color: uc, roughness: 0.72 }));
+    stick.position.set(ux, 0.35, uz);
+    stick.rotation.z = tilt;
+    const hHook = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, 6, 10, Math.PI), mats.walnut);
+    hHook.position.set(ux - tilt * 0.28, 0.67, uz);
+    group.add(stick, hHook);
+  }
 
   // ==================== 2. U/C KITCHEN WITH 45° NW WALL & DINING NOOK ====================
   addStaticBox(1.56, 0.88, 0.6, 1.86, 0.44, -0.18, matTurquoise, true);
@@ -209,6 +224,25 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   // Glazed subway tile backsplash behind stove & counters
   const subwayTex = createGridTileTexture({ baseHex: '#efeae2', groutHex: '#a8a29a', repeatX: 7, repeatY: 2.2 });
   addStaticBox(0.03, 0.58, 1.85, 1.09, 1.2, -1.45, new THREE.MeshStandardMaterial({ map: subwayTex.map, bumpMap: subwayTex.bumpMap, bumpScale: 0.008, roughness: 0.28 }));
+  // Brass wall utensil rail + hanging copper ladle, slotted spoon & whisk + counter walnut knife block
+  const kRail = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.75, 8), mats.brass);
+  kRail.rotation.x = Math.PI / 2;
+  kRail.position.set(1.12, 1.42, -1.45);
+  group.add(kRail);
+  for (const uz of [-1.68, -1.45, -1.22]) {
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 6), mats.chrome);
+    stem.position.set(1.12, 1.32, uz);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), matCopperPan);
+    head.scale.set(0.35, 1, 1);
+    head.position.set(1.12, 1.21, uz);
+    group.add(stem, head);
+  }
+  const knifeBlock = addRoundedBox(0.11, 0.19, 0.1, 0.012, 2, 1.32, 1.01, -2.28, mats.walnut);
+  knifeBlock.rotation.z = 0.34;
+  for (const kz of [-2.31, -2.29, -2.27, -2.25]) {
+    const kHandle = addStaticBox(0.016, 0.075, 0.012, 1.36, 1.12, kz, mats.black);
+    kHandle.rotation.z = 0.34;
+  }
 
   // Open upper turquoise shelving with iron L-brackets, plate stacks, handled mugs, filled glass jars & copper skillets
   buildKitchenShelfDishware({ group, x: 1.18, z: -1.25, matTurquoise, mats });
@@ -298,6 +332,19 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
     onCaption,
   });
   buildPaperTowelHolder({ group, x: 2.66, y: 0.88, z: -3.34, mats });
+  // 3 Glass Pantry Canisters w/ cork lids filled with pasta, beans & flour on north counter
+  for (const [cx, fillCol, h] of [[2.14, '#e3c474', 0.16], [2.25, '#8c4432', 0.13], [2.36, '#f2ede2', 0.18]]) {
+    const jar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.042, 0.042, h, 12),
+      new THREE.MeshPhysicalMaterial({ color: '#e6f2f4', transparent: true, opacity: 0.42, roughness: 0.08 })
+    );
+    jar.position.set(cx, 0.88 + h * 0.5, -3.38);
+    const fill = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, h * 0.72, 10), new THREE.MeshStandardMaterial({ color: fillCol, roughness: 0.75 }));
+    fill.position.set(cx, 0.88 + h * 0.36, -3.38);
+    const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.036, 0.022, 10), new THREE.MeshStandardMaterial({ color: '#b58452', roughness: 0.85 }));
+    cork.position.set(cx, 0.89 + h, -3.38);
+    group.add(jar, fill, cork);
+  }
   // Miniature terracotta basil pots on 45° kitchen windowsill (y = 1.178)
   const herbPotMat = new THREE.MeshStandardMaterial({ color: '#a85738', roughness: 0.78 });
   const herbLeafMat = new THREE.MeshStandardMaterial({ color: '#457d3b', roughness: 0.7, side: THREE.DoubleSide });
@@ -695,6 +742,7 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   // Coffee table book stack & detailed TV remote beside coaster & mug
   addStaticBox(0.24, 0.022, 0.3, 6.12, 0.456, -1.16, new THREE.MeshStandardMaterial({ color: '#8f3932', roughness: 0.72 }));
   addStaticBox(0.21, 0.02, 0.27, 6.13, 0.477, -1.17, new THREE.MeshStandardMaterial({ color: '#396778', roughness: 0.72 }));
+  // Note: coffee table decor cleanly paired above with vase & pillar candles
   addRoundedBox(0.048, 0.016, 0.15, 0.005, 2, 6.46, 0.453, -1.52, mats.black);
   for (let b = 0; b < 6; b++) {
     addStaticBox(0.008, 0.006, 0.008, 6.448 + (b % 2) * 0.022, 0.462, -1.57 + Math.floor(b / 2) * 0.022, new THREE.MeshStandardMaterial({ color: b === 0 ? '#d83832' : '#9ca2aa' }));
@@ -738,6 +786,12 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   ottTuft.position.set(6.42, 0.34, -0.05);
   group.add(ottTuft);
   colliders.push({ minX: 6.52, maxX: 7.32, minZ: 0.02, maxZ: 0.82 });
+  // Slatted walnut magazine rack filled with glossy magazines beside peach armchair
+  addStaticBox(0.32, 0.024, 0.16, 7.46, 0.012, 0.78, mats.walnut);
+  for (const dz of [-0.07, 0.07]) addStaticBox(0.3, 0.26, 0.016, 7.46, 0.14, 0.78 + dz, mats.walnut);
+  for (const [mz, mc] of [[0.75, '#4ea3a6'], [0.78, '#c84842'], [0.81, '#e6c04c']]) {
+    addStaticBox(0.26, 0.28, 0.014, 7.46, 0.18, mz, new THREE.MeshStandardMaterial({ color: mc, roughness: 0.45 }));
+  }
 
   registerInteractable({
     id: 'apt20-peach-chair',
@@ -781,8 +835,27 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   });
 
   addFramedArt(jouetsTex, 0.78, 1.02, 7.71, 2.02, -1.65, -Math.PI / 2);
-  addFramedArt(createFramedArtTexture('cuisine'), 0.56, 0.72, 7.71, 1.72, -3.12, -Math.PI / 2);
+  addFramedArt(createFramedArtTexture('cuisine'), 0.56, 0.72, 1.11, 1.82, -0.18, Math.PI / 2);
   addFramedArt(createFramedArtTexture('frenchWine'), 0.56, 0.72, 5.35, 1.66, 1.21, Math.PI, arch.southCutawayMeshes);
+
+  // Tall 5-Shelf Vintage Walnut Bookcase (x = 7.52, z = -3.10) stocked with books, wicker baskets & ceramic pitchers
+  addStaticBox(0.03, 1.88, 0.88, 7.68, 0.94, -3.1, mats.walnut);
+  for (const sz of [-3.52, -2.68]) addStaticBox(0.34, 1.88, 0.032, 7.52, 0.94, sz, mats.walnut);
+  addRoundedBox(0.38, 0.045, 0.92, 0.012, 2, 7.52, 1.88, -3.1, mats.walnut);
+  for (const sy of [0.06, 0.48, 0.9, 1.32, 1.68]) {
+    addStaticBox(0.32, 0.028, 0.84, 7.52, sy, -3.1, mats.walnut);
+  }
+  const bkShelfMat = new THREE.MeshStandardMaterial({ map: bookTex, roughness: 0.78 });
+  for (const [sy, sz, sw] of [[0.61, -3.26, 0.34], [1.03, -2.92, 0.36], [1.45, -3.24, 0.32]]) {
+    addStaticBox(0.22, 0.22, sw, 7.5, sy, sz, bkShelfMat);
+  }
+  addRoundedBox(0.24, 0.18, 0.28, 0.015, 2, 7.5, 0.16, -2.94, new THREE.MeshStandardMaterial({ map: createWickerTexture(), roughness: 0.88 }));
+  const sPitcher = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.062, 0.18, 12), new THREE.MeshStandardMaterial({ color: '#4ea3a6', roughness: 0.32 }));
+  sPitcher.position.set(7.5, 1.01, -3.36);
+  const sPotTop = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.045, 0.11, 10), new THREE.MeshStandardMaterial({ color: '#a85738', roughness: 0.78 }));
+  sPotTop.position.set(7.5, 1.75, -2.92);
+  group.add(sPitcher, sPotTop);
+  colliders.push({ minX: 7.32, maxX: 7.72, minZ: -3.56, maxZ: -2.64 });
 
   // South Living Room Credenza + Detailed Vinyl Turntable + Floor Lamp
   createLampInteractable({ id: 'apt20-floor-lamp', name: 'Apt 20 Floor Lamp', x: 3.45, y: 0, z: 0.92, height: 1.54, hasBasePole: true });
@@ -1480,6 +1553,9 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   mFloorMirrorF.rotation.y = Math.PI / 4;
   const mFloorMirrorG = addStaticBox(0.01, 1.44, 0.42, 8.28, 0.86, -5.16, mats.chrome);
   mFloorMirrorG.rotation.y = Math.PI / 4;
+  // Pre-war cast-iron radiator under Monica's east window
+  const mRadMat = new THREE.MeshStandardMaterial({ color: '#ddd5c7', roughness: 0.55, metalness: 0.2 });
+  for (let i = 0; i < 7; i++) addRoundedBox(0.14, 0.54, 0.042, 0.012, 2, 11.42, 0.28, -3.9 + i * 0.1, mRadMat);
 
   addRoundedBox(1.1, 0.8, 0.46, 0.02, 2, 9.95, 0.4, -1.92, mats.distressedWhite, true);
   addCaseworkFronts({ x: 9.95, y: 0.4, z: -1.92, width: 1.1, height: 0.76, depth: 0.46, face: '-z', style: 'drawers', rows: 3, cols: 2, mat: mats.distressedWhite });
@@ -1596,6 +1672,8 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
     addRoundedBox(0.12, 0.78, 0.2, 0.025, 2, 8.42, 1.12, dz, new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 }));
   });
   addStaticBox(0.24, 0.3, 0.12, 8.42, 0.15, 0.62, new THREE.MeshStandardMaterial({ color: '#c49664', roughness: 0.82 }));
+  // Pre-war cast-iron radiator under Rachel's east window
+  for (let i = 0; i < 7; i++) addRoundedBox(0.14, 0.54, 0.042, 0.012, 2, 11.42, 0.28, -0.05 + i * 0.1, mRadMat);
   colliders.push({ minX: 8.15, maxX: 8.68, minZ: 0.54, maxZ: 1.66 });
 
   addRoundedBox(1.05, 0.74, 0.46, 0.02, 2, 10.25, 0.37, 1.45, mats.oak, true);
@@ -1666,9 +1744,6 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
       onCaption(hatState.open ? "Bloomingdale's & Ralph Lauren silk scarves tucked neatly inside." : 'Closed the hatbox.');
     },
   });
-
-  addFramedArt(createFramedArtTexture('botanical'), 0.56, 0.72, 2.08, 1.72, 1.91, Math.PI, arch.southCutawayMeshes);
-  addFramedArt(createFramedArtTexture('cuisine'), 0.6, 0.76, 5.35, 1.78, 1.21, Math.PI, arch.southCutawayMeshes);
 
   return { apt20Mirror, syncTv20Glow };
 }

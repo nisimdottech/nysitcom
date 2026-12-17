@@ -239,6 +239,26 @@ export function populateSharedHallwayAndApt19(
   group.add(hGlobeRod, hGlobe);
   arch.ceilingMeshes.push(hGlobeRod, hGlobe);
 
+  // Hallway Standing Walnut Coat Rack (with draped jacket & umbrella) & Delivered Parcel Box by Door 20
+  const crPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 1.72, 12), mats.walnut);
+  crPole.position.set(-0.76, 0.86, -0.35);
+  const crBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.18, 0.04, 14), mats.walnut);
+  crBase.position.set(-0.76, 0.02, -0.35);
+  const crJacket = addRoundedBox(0.2, 0.52, 0.16, 0.04, 2, -0.78, 1.32, -0.38, new THREE.MeshStandardMaterial({ color: '#4c637a', roughness: 0.86 }));
+  group.add(crPole, crBase);
+  for (let h = 0; h < 4; h++) {
+    const a = (h / 4) * Math.PI * 2;
+    const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.09, 6), mats.brass);
+    peg.rotation.z = Math.PI / 3;
+    peg.rotation.y = a;
+    peg.position.set(-0.76 + Math.cos(a) * 0.04, 1.64, -0.35 + Math.sin(a) * 0.04);
+    group.add(peg);
+  }
+  colliders.push({ minX: -0.92, maxX: -0.6, minZ: -0.5, maxZ: -0.2 });
+  // Delivered brown parcel beside Door 20
+  addStaticBox(0.28, 0.22, 0.22, 0.7, 0.11, 1.36, new THREE.MeshStandardMaterial({ color: '#b48a58', roughness: 0.85 }));
+  addStaticBox(0.12, 0.004, 0.08, 0.7, 0.222, 1.36, new THREE.MeshStandardMaterial({ color: '#f4f0e8', roughness: 0.7 }));
+
   // ==================== B. APT 19 FRONT DOOR & INTERACTIVE MAGNA DOODLE ====================
   const magnaTex0 = createMagnaDoodleTexture(0);
   const magnaMat = new THREE.MeshStandardMaterial({ map: magnaTex0, roughness: 0.4 });
@@ -315,6 +335,22 @@ export function populateSharedHallwayAndApt19(
     audio,
     onCaption,
   });
+
+  // Overhead Dark-Enamel Industrial Dome Pendant over Foosball Table (hides in Dollhouse view)
+  const foosCord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.74, 8), mats.black);
+  foosCord.position.set(-2.35, 2.58, 1.68);
+  const foosDome = new THREE.Mesh(
+    new THREE.ConeGeometry(0.22, 0.14, 18, 1, true),
+    new THREE.MeshStandardMaterial({ color: '#24292e', roughness: 0.4, side: THREE.DoubleSide })
+  );
+  foosDome.position.set(-2.35, 2.16, 1.68);
+  const foosBulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.042, 10, 10),
+    new THREE.MeshStandardMaterial({ color: '#fff4df', emissive: '#ffc970', emissiveIntensity: 1.2 })
+  );
+  foosBulb.position.set(-2.35, 2.11, 1.68);
+  group.add(foosCord, foosDome, foosBulb);
+  arch.ceilingMeshes.push(foosCord, foosDome, foosBulb);
 
   const yellowChairMat = new THREE.MeshStandardMaterial({ color: '#cfa644', roughness: 0.6 });
   for (const [cx, cz, rot] of [
@@ -417,6 +453,16 @@ export function populateSharedHallwayAndApt19(
   addStaticBox(0.76, 0.12, 0.66, -1.52, 0.06, -0.78, mats.creamMetal);
   for (const sy of [0.48, 0.9, 1.28]) addStaticBox(0.62, 0.02, 0.52, -1.52, sy, -0.8, mats.creamMetal);
   addStaticBox(0.36, 0.06, 0.36, -1.52, 0.53, -0.78, new THREE.MeshStandardMaterial({ color: '#e8e0d0' }));
+  // Stacked delivery pizza boxes & ceramic cookie jar atop Apt 19 refrigerator
+  for (let p = 0; p < 2; p++) {
+    addStaticBox(0.36, 0.042, 0.36, -1.54, 1.721 + p * 0.044, -0.84, new THREE.MeshStandardMaterial({ color: '#ece4d6', roughness: 0.8 }));
+  }
+  const cookieJar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.085, 0.092, 0.18, 14),
+    new THREE.MeshStandardMaterial({ color: '#c45a3e', roughness: 0.35 })
+  );
+  cookieJar.position.set(-1.32, 1.79, -0.62);
+  group.add(cookieJar);
 
   const f19Pivot = new THREE.Group();
   f19Pivot.userData.dynamic = true;
@@ -553,6 +599,21 @@ export function populateSharedHallwayAndApt19(
     style: 'kitchen',
     mats,
   });
+  // Chrome 2-slice retro toaster w/ toast & glass blender on breakfast bar
+  addRoundedBox(0.14, 0.13, 0.22, 0.02, 2, -3.68, 1.05, 0.56, mats.chrome);
+  for (const tx of [-3.7, -3.66]) {
+    addRoundedBox(0.014, 0.05, 0.095, 0.004, 2, tx, 1.135, 0.56, new THREE.MeshStandardMaterial({ color: '#b87e3c', roughness: 0.85 }));
+  }
+  const blBase = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.082, 0.11, 14), mats.chrome);
+  blBase.position.set(-3.68, 1.04, 0.8);
+  const blPitcher = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.072, 0.052, 0.21, 14),
+    new THREE.MeshPhysicalMaterial({ color: '#d8ecef', transparent: true, opacity: 0.55, roughness: 0.1 })
+  );
+  blPitcher.position.set(-3.68, 1.2, 0.8);
+  const blLid = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.074, 0.02, 14), mats.black);
+  blLid.position.set(-3.68, 1.31, 0.8);
+  group.add(blBase, blPitcher, blLid);
 
   const stoolMat = new THREE.MeshStandardMaterial({ color: '#53944f', roughness: 0.72 });
   const barStoolHits = [];
@@ -1295,6 +1356,10 @@ export function populateSharedHallwayAndApt19(
   group.add(deskMug);
   for (let d = 0; d < 3; d++) {
     addStaticBox(0.09, 0.006, 0.092, -11.24, 0.743 + d * 0.007, 1.82, mats.black);
+  }
+  // Pre-war cast-iron radiator under Chandler's north window
+  for (let i = 0; i < 7; i++) {
+    addRoundedBox(0.042, 0.54, 0.14, 0.012, 2, -11.12 + i * 0.1, 0.28, -1.24, radMat);
   }
 
   createHingedDoor({
