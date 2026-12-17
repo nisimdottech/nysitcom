@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The One with the Friends' Apartments</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233a2752' stroke='%23f0c46c' stroke-width='4'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-family='Georgia,serif' font-size='15' font-weight='bold' fill='%23f0c46c'%3E19·20%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Interactive 3D Apartments 19 and 20"></canvas>
+
+    <!-- Creative Friends-Inspired Welcome Screen -->
+    <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div class="welcome-card">
+        <div class="welcome-dots" aria-hidden="true">
+          <span>A</span><i class="dot-r"></i>
+          <span>P</span><i class="dot-b"></i>
+          <span>T</span><i class="dot-y"></i>
+          <span>19</span><i class="dot-r"></i>
+          <span>&amp;</span><i class="dot-b"></i>
+          <span>20</span>
+        </div>
+        <h1 id="welcome-title">The One with the Friends' Apartments</h1>
+        <p class="welcome-sub">90 Bedford St · Apt 19 &amp; Apt 20 · Greenwich Village</p>
+        <p class="welcome-desc">
+          Walk naturally across the 5th-floor hallway between <strong>Monica &amp; Rachel's (Apt 20)</strong>
+          and <strong>Chandler &amp; Joey's (Apt 19)</strong>. Click or press <kbd>E</kbd> on any door or prop to interact.
+        </p>
+        <button id="enter-btn" type="button" class="welcome-cta">Step Inside</button>
+        <p class="welcome-hint">Press <kbd>Enter</kbd> to start in the 5th-floor hallway · Switch views anytime with <kbd>1–9</kbd>, <kbd>0</kbd></p>
+      </div>
+    </div>
+
+    <!-- Top-Left Dynamic Location Badge -->
+    <header id="brand" class="hud-item">
+      <div id="zone-badge" class="badge-num">20</div>
+      <div class="brand-text">
+        <h2 id="zone-title">Monica &amp; Rachel's</h2>
+        <p id="zone-sub">APT 20 · GREENWICH VILLAGE</p>
+      </div>
+    </header>
+
+    <!-- Top-Right Frosted Glass Toolbar -->
+    <nav id="toolbar" class="hud-item" aria-label="Apartment controls">
+      <div class="dropdown-wrap">
+        <button id="views-btn" class="pill-btn" type="button" aria-expanded="false" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          <span>Views</span>
+        </button>
+        <div id="views-menu" class="dropdown-menu" role="menu"></div>
+      </div>
+
+      <button id="lighting-btn" class="pill-btn" type="button" title="Toggle Afternoon / Evening lighting (T)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <span class="pill-label">Afternoon</span>
+      </button>
+
+      <button id="fps-btn" class="pill-btn" type="button" title="Toggle Free-Look FPS mouse mode (L · Esc to release)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" />
+          <line x1="12" y1="2" x2="12" y2="6" />
+          <line x1="12" y1="18" x2="12" y2="22" />
+          <line x1="2" y1="12" x2="6" y2="12" />
+          <line x1="18" y1="12" x2="22" y2="12" />
+        </svg>
+        <span class="pill-label">Free Look</span>
+      </button>
+
+      <button id="quality-btn" class="pill-btn is-ultra" type="button" title="Toggle Ultra PBR + GTAO + Bloom graphics (U)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        <span class="pill-label">Ultra</span>
+      </button>
+
+      <button id="tv-file-btn" class="icon-btn" type="button" title="Load custom TV image/GIF/video (G)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="2" y="7" width="20" height="15" rx="2" />
+          <polyline points="17 2 12 7 7 2" />
+        </svg>
+      </button>
+      <input id="tv-file-input" type="file" accept="image/*,video/*,.gif" multiple hidden />
+
+      <button id="audio-btn" class="icon-btn" type="button" aria-pressed="true" title="Mute / unmute audio (M)">
+        <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      </button>
+
+      <button id="reset-btn" class="icon-btn" type="button" title="Reset view (R)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <polyline points="1 4 1 10 7 10" />
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+        </svg>
+      </button>
+
+      <button id="hide-btn" class="icon-btn" type="button" title="Hide controls (H)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+          <line x1="1" y1="1" x2="23" y2="23" />
+        </svg>
+      </button>
+
+      <button id="fs-btn" class="icon-btn" type="button" title="Full screen (F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </button>
+    </nav>
+
+    <button id="show-btn" class="icon-btn" type="button" title="Show controls (H / Esc)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    </button>
+
+    <div id="aim" aria-hidden="true"></div>
+    <button id="prompt" type="button">
+      <kbd>E</kbd>
+      <span id="prompt-action">Interact</span>
+    </button>
+
+    <div id="hover-tip" role="status" aria-hidden="true">
+      <span id="hover-title"></span>
+      <span class="dot">·</span>
+      <span id="hover-action"></span>
+    </div>
+
+    <div id="action-popover" role="menu" aria-label="Suggested actions" hidden>
+      <div id="action-popover-header">
+        <span id="action-popover-title"></span>
+        <span id="action-popover-sub"></span>
+      </div>
+      <div id="action-popover-buttons"></div>
+    </div>
+
+    <div id="caption" role="status" aria-live="polite"></div>
+
+    <footer id="legend" class="hud-item">
+      <div id="legend-walk" class="legend-pill">
+        <span><span class="gold">Click</span> floor/door Go &amp; Interact</span>
+        <span class="sep">|</span>
+        <span>Drag or Free Look <kbd>L</kbd></span>
+        <span class="sep">|</span>
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk</span>
+        <span class="sep">|</span>
+        <span><kbd>1–9</kbd><kbd>0</kbd> Views</span>
+        <span class="sep">|</span>
+        <span><kbd>H</kbd> Hide</span>
+      </div>
+      <div id="legend-overhead" class="legend-pill" hidden>
+        <span>Left-drag Orbit · Right-drag or <kbd>WASD</kbd> Pan · Scroll Zoom · Click any item to interact</span>
+        <span class="sep">|</span>
+        <button id="return-walk-btn" type="button" class="inline-action">Return to walkthrough</button>
+      </div>
+    </footer>
+
+    <div id="stick" hidden>
+      <div id="nub"></div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
