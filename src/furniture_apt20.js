@@ -275,6 +275,7 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   for (const sy of [0.46, 0.86, 1.24]) addStaticBox(0.64, 0.02, 0.56, 3.26, sy, -3.2, mats.creamMetal);
 
   const fridgePivot = new THREE.Group();
+  fridgePivot.userData.dynamic = true;
   fridgePivot.position.set(3.61, 0, -2.84);
   group.add(fridgePivot);
   const fDoorMats = [
@@ -513,6 +514,7 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   );
   coaster.position.set(6.36, 0.451, -1.2);
   const mugGroup = new THREE.Group();
+  mugGroup.userData.dynamic = true;
   mugGroup.position.set(6.16, 0.445, -1.38);
   mugGroup.rotation.y = Math.PI * 0.65;
   group.add(mugGroup);
@@ -898,6 +900,7 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
     new THREE.CircleGeometry(0.38, 20),
     new THREE.MeshPhysicalMaterial({ color: '#7ed0db', transparent: true, opacity: 0.7, roughness: 0.12 })
   );
+  water20.userData.dynamic = true;
   water20.rotation.x = -Math.PI / 2;
   water20.scale.set(1.6, 0.9, 1);
   water20.position.set(2.8, 0.15, -4.08);
@@ -952,6 +955,7 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
     textureHeight: 512,
     color: 0x9aa2aa,
   });
+  apt20Mirror.userData.dynamic = true;
   apt20Mirror.position.set(3.22, 1.54, -5.875);
   group.add(apt20Mirror);
 
@@ -1091,6 +1095,7 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
     new THREE.CylinderGeometry(0.132, 0.132, 0.04, 16),
     new THREE.MeshStandardMaterial({ color: '#ede0e4', roughness: 0.6 })
   );
+  hatLid.userData.dynamic = true;
   hatLid.position.set(10.55, 0.89, 1.45);
   group.add(hatBase, hatLid);
   const hatState = { open: false, t: 0 };

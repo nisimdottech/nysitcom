@@ -211,7 +211,7 @@ export function createUI({
   function setQualityMode(isUltra) {
     if (!qualityBtn) return;
     qualityBtn.classList.toggle('is-ultra', isUltra);
-    qualityBtn.querySelector('.pill-label').textContent = isUltra ? 'Ultra' : 'Fast';
+    qualityBtn.querySelector('.pill-label').textContent = isUltra ? 'Ultra AO' : 'High';
   }
 
   function hideActionPopover() {

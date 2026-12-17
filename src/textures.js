@@ -146,7 +146,7 @@ export async function loadPolyHavenPBR(
 
 // ==================== HIGH-CRAFT PROCEDURAL TEXTURES ====================
 export function createWoodFloorTextures({ repeatX = 3, repeatY = 3, warmBias = 0 } = {}) {
-  const size = 1024;
+  const size = 512;
   const { canvas, ctx } = makeCanvas(size, size);
   const { canvas: bumpCanvas, ctx: bCtx } = makeCanvas(size, size);
   const rng = mulberry32(20495 + warmBias);

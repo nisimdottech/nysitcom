@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -12,6 +11,7 @@ import { TvController } from './tv.js';
 import { buildArchitecture } from './architecture.js';
 import { buildFurniture } from './furniture.js';
 import { createUI } from './ui.js';
+import { optimizeStaticGroup } from './optimize.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -22,10 +22,9 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
-RectAreaLightUniformsLib.init();
 
 function computeDpr(w, h) {
-  return Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / Math.max(1, w * h)));
+  return Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2.2e6 / Math.max(1, w * h)));
 }
 
 function updateRendererSize() {
@@ -44,7 +43,7 @@ scene.fog = dayFog;
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.36;
+scene.environmentIntensity = 0.48;
 
 // Cameras
 const EYE_HEIGHT = 1.62;
@@ -55,8 +54,8 @@ walkCamera.rotation.order = 'YXZ';
 const orthoCamera = new THREE.OrthographicCamera(-10, 10, 6, -6, 0.1, 100);
 let activeCamera = walkCamera;
 
-// Lighting Rig (Strictly <= 8 PointLights total across entire app + physically-based window RectAreaLights)
-const hemiLight = new THREE.HemisphereLight('#fff2e0', '#3d3042', 0.56);
+// Lighting Rig (Strictly <= 8 PointLights total across entire app)
+const hemiLight = new THREE.HemisphereLight('#fff2e0', '#3d3042', 0.68);
 scene.add(hemiLight);
 
 const sunLight = new THREE.DirectionalLight('#ffe0b5', 2.25);
@@ -76,12 +75,6 @@ scene.add(sunLight);
 
 const living20Fill = new THREE.PointLight('#ffecd4', 1.05, 11, 1.8);
 living20Fill.position.set(4.8, 2.68, -1.5);
-living20Fill.castShadow = true;
-living20Fill.shadow.mapSize.set(512, 512);
-living20Fill.shadow.camera.near = 0.25;
-living20Fill.shadow.camera.far = 12;
-living20Fill.shadow.normalBias = 0.035;
-living20Fill.shadow.radius = 4;
 
 const bedrooms20Fill = new THREE.PointLight('#ffe6ec', 0.85, 9, 1.8);
 bedrooms20Fill.position.set(9.6, 2.65, -1.6);
@@ -90,12 +83,6 @@ hallwayFill.position.set(0.0, 2.65, -0.8);
 
 const living19Fill = new THREE.PointLight('#ffebd0', 1.05, 11, 1.8);
 living19Fill.position.set(-5.2, 2.68, 0.5);
-living19Fill.castShadow = true;
-living19Fill.shadow.mapSize.set(512, 512);
-living19Fill.shadow.camera.near = 0.25;
-living19Fill.shadow.camera.far = 12;
-living19Fill.shadow.normalBias = 0.035;
-living19Fill.shadow.radius = 4;
 
 const bedrooms19Fill = new THREE.PointLight('#e4eeff', 0.85, 9, 1.8);
 bedrooms19Fill.position.set(-10.0, 2.65, 1.8);
@@ -109,65 +96,58 @@ const roomLights = [
   { light: bedrooms19Fill, day: 0.85, evening: 1.2 },
 ];
 
-// Physically-based RectAreaLight window portals for soft interior bounce & hardwood reflections
-const areaLoft20 = new THREE.RectAreaLight('#fff3e0', 2.4, 2.1, 2.0);
-areaLoft20.position.set(6.45, 1.58, -5.42);
-areaLoft20.lookAt(6.45, 1.1, -1.5);
-const areaKitchen20 = new THREE.RectAreaLight('#fff2de', 1.8, 0.85, 1.15);
-areaKitchen20.position.set(1.62, 1.75, -2.98);
-areaKitchen20.lookAt(3.2, 1.1, -1.4);
-const areaNorth19 = new THREE.RectAreaLight('#fff2de', 2.2, 2.1, 1.4);
-areaNorth19.position.set(-6.65, 1.58, -2.26);
-areaNorth19.lookAt(-6.65, 1.0, 1.0);
-scene.add(areaLoft20, areaKitchen20, areaNorth19);
+// Lazy Half-Float MSAA EffectComposer + Real-Time GTAO + Bloom + OutputPass (opt-in via Ultra AO)
+let ultraGraphics = false;
+let composer = null;
+let renderPass = null;
+let gtaoPass = null;
+let bloomPass = null;
 
-const windowAreaLights = [
-  { light: areaLoft20, day: 2.4, evening: 0.45, dayCol: '#fff3e0', eveCol: '#5e79b8' },
-  { light: areaKitchen20, day: 1.8, evening: 0.35, dayCol: '#fff2de', eveCol: '#5e79b8' },
-  { light: areaNorth19, day: 2.2, evening: 0.4, dayCol: '#fff2de', eveCol: '#5e79b8' },
-];
+function ensureComposer() {
+  if (composer) return composer;
+  const w = window.innerWidth;
+  const h = Math.max(1, window.innerHeight);
+  const msaaTarget = new THREE.WebGLRenderTarget(w, h, {
+    type: THREE.HalfFloatType,
+    samples: 2,
+  });
+  composer = new EffectComposer(renderer, msaaTarget);
+  composer.setPixelRatio(computeDpr(w, h));
+  composer.setSize(w, h);
 
-// Half-Float MSAA EffectComposer + Real-Time GTAO + Bloom + OutputPass
-let ultraGraphics = true;
-const initW = window.innerWidth;
-const initH = window.innerHeight;
-const msaaTarget = new THREE.WebGLRenderTarget(initW, initH, {
-  type: THREE.HalfFloatType,
-  samples: 2,
-});
-const composer = new EffectComposer(renderer, msaaTarget);
-composer.setPixelRatio(computeDpr(initW, initH));
-composer.setSize(initW, initH);
+  renderPass = new RenderPass(scene, activeCamera);
+  composer.addPass(renderPass);
 
-const renderPass = new RenderPass(scene, activeCamera);
-composer.addPass(renderPass);
+  gtaoPass = new GTAOPass(scene, walkCamera, w, h);
+  gtaoPass.output = GTAOPass.OUTPUT.Default;
+  gtaoPass.blendIntensity = 0.65;
+  gtaoPass.updateGtaoMaterial({
+    radius: 0.42,
+    distanceExponent: 1.8,
+    thickness: 0.9,
+    scale: 1.05,
+    samples: 8,
+  });
+  gtaoPass.updatePdMaterial({
+    lumaPhi: 10,
+    depthPhi: 2,
+    normalPhi: 3,
+    radius: 4,
+    radiusExponent: 1,
+    rings: 2,
+    samples: 8,
+  });
+  gtaoPass.enabled = ultraGraphics && !overheadState.active;
+  composer.addPass(gtaoPass);
 
-const gtaoPass = new GTAOPass(scene, walkCamera, initW, initH);
-gtaoPass.output = GTAOPass.OUTPUT.Default;
-gtaoPass.blendIntensity = 0.65;
-gtaoPass.updateGtaoMaterial({
-  radius: 0.42,
-  distanceExponent: 1.8,
-  thickness: 0.9,
-  scale: 1.05,
-  samples: 8,
-});
-gtaoPass.updatePdMaterial({
-  lumaPhi: 10,
-  depthPhi: 2,
-  normalPhi: 3,
-  radius: 4,
-  radiusExponent: 1,
-  rings: 2,
-  samples: 8,
-});
-composer.addPass(gtaoPass);
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.16, 0.42, 0.92);
+  bloomPass.enabled = ultraGraphics;
+  composer.addPass(bloomPass);
 
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.16, 0.42, 0.92);
-composer.addPass(bloomPass);
-
-const outputPass = new OutputPass();
-composer.addPass(outputPass);
+  const outputPass = new OutputPass();
+  composer.addPass(outputPass);
+  return composer;
+}
 
 // Async Sunlit Apartment HDRI ('lebombo') from Poly Haven (gracefully falls back to RoomEnvironment)
 (async function loadApartmentHDRI() {
@@ -184,7 +164,7 @@ composer.addPass(outputPass);
       const envRT = pmrem.fromEquirectangular(hdrTex);
       const oldEnv = scene.environment;
       scene.environment = envRT.texture;
-      scene.environmentIntensity = 0.52;
+      scene.environmentIntensity = 0.62;
       hdrTex.dispose();
       oldEnv?.dispose?.();
       needsRender = true;
@@ -408,6 +388,22 @@ const furniture = buildFurniture({
 });
 scene.add(furniture.group);
 
+const protectedMeshes = new Set([
+  ...furniture.interactables
+    .flatMap((it) => [...(it.hitMeshes || []), ...(it.highlightMeshes || [])])
+    .filter(Boolean),
+  ...arch.ceilingMeshes,
+  ...arch.southCutawayMeshes,
+  ...arch.sunbeamMeshes,
+  ...arch.walkableFloorMeshes,
+  ...arch.occluderMeshes,
+  ...(arch.balconyBulbs || []),
+  ...(furniture.bathMirrors ? Object.values(furniture.bathMirrors).filter(Boolean) : []),
+]);
+optimizeStaticGroup(arch.group, protectedMeshes, { skipSubtree: arch.exteriorGroup });
+optimizeStaticGroup(arch.exteriorGroup, protectedMeshes);
+optimizeStaticGroup(furniture.group, protectedMeshes);
+
 const allStaticColliders = [...arch.colliders, ...furniture.colliders];
 
 // 14 Curated Preset Views (Hotkeys 1–9, 0 + dropdown; View 1 = Shared Hallway starting point)
@@ -519,18 +515,18 @@ function setOverheadMode(enabled) {
     scene.fog = isEvening ? eveningFog : dayFog;
     activeCamera = walkCamera;
   }
-  renderPass.camera = activeCamera;
-  gtaoPass.enabled = ultraGraphics && !enabled;
+  if (renderPass) renderPass.camera = activeCamera;
+  if (gtaoPass) gtaoPass.enabled = ultraGraphics && !enabled;
   markShadowsDirty();
   needsRender = true;
 }
 
 function setQualityMode(ultra) {
   ultraGraphics = ultra;
-  gtaoPass.enabled = ultra && !overheadState.active;
-  bloomPass.enabled = ultra;
-  living20Fill.castShadow = ultra;
-  living19Fill.castShadow = ultra;
+  if (ultra) ensureComposer();
+  if (renderPass) renderPass.camera = activeCamera;
+  if (gtaoPass) gtaoPass.enabled = ultra && !overheadState.active;
+  if (bloomPass) bloomPass.enabled = ultra;
   ui?.setQualityMode(ultra);
   markShadowsDirty();
   needsRender = true;
@@ -622,27 +618,19 @@ function applyLightingMode(evening) {
   if (evening) {
     hemiLight.color.set('#a8a4cf');
     hemiLight.groundColor.set('#261c2e');
-    hemiLight.intensity = 0.28;
+    hemiLight.intensity = 0.34;
     sunLight.color.set('#6d89d6');
     sunLight.intensity = 0.44;
     for (const mat of arch.exteriorWindowLights) mat.emissiveIntensity = 1.45;
     for (const rl of roomLights) rl.light.intensity = rl.evening;
-    for (const wa of windowAreaLights) {
-      wa.light.intensity = wa.evening;
-      wa.light.color.set(wa.eveCol);
-    }
   } else {
     hemiLight.color.set('#fff2e0');
     hemiLight.groundColor.set('#3d3042');
-    hemiLight.intensity = 0.56;
+    hemiLight.intensity = 0.68;
     sunLight.color.set('#ffe0b5');
     sunLight.intensity = 2.25;
     for (const mat of arch.exteriorWindowLights) mat.emissiveIntensity = 0.45;
     for (const rl of roomLights) rl.light.intensity = rl.day;
-    for (const wa of windowAreaLights) {
-      wa.light.intensity = wa.day;
-      wa.light.color.set(wa.dayCol);
-    }
   }
   ui.setLightingMode(evening);
   markShadowsDirty();
@@ -713,7 +701,7 @@ ui = createUI({
 });
 
 // Initialize default Hallway pose
-setQualityMode(true);
+setQualityMode(false);
 selectView(0, { immediate: true });
 
 // ==================== INTERACTION & HOVER RAYCASTING ====================
@@ -1329,8 +1317,10 @@ window.addEventListener('resize', () => {
   const h = Math.max(1, window.innerHeight);
   walkCamera.aspect = w / h;
   walkCamera.updateProjectionMatrix();
-  composer.setPixelRatio(computeDpr(w, h));
-  composer.setSize(w, h);
+  if (composer) {
+    composer.setPixelRatio(computeDpr(w, h));
+    composer.setSize(w, h);
+  }
   if (overheadState.active) updateOrthoCamera();
   needsRender = true;
 });
@@ -1377,10 +1367,9 @@ function pushOutBox(pos, b) {
 
 function stepWalk(dt, elapsed) {
   if (welcomeActive) {
-    // Gentle hallway sway looking toward Door 19, Door 20, and the stairwell
-    walkCamera.position.set(Math.sin(elapsed * 0.26) * 0.08, EYE_HEIGHT, 2.25);
-    walkCamera.rotation.set(-0.09, Math.sin(elapsed * 0.2) * 0.04, 0, 'YXZ');
-    return true;
+    walkCamera.position.set(0, EYE_HEIGHT, 2.25);
+    walkCamera.rotation.set(-0.09, 0, 0, 'YXZ');
+    return false;
   }
   if (overheadState.active) return false;
 
@@ -1649,11 +1638,11 @@ function animate(now) {
       shadowDirty = false;
       lastShadowBake = now;
     }
-    if (ultraGraphics) composer.render();
+    if (ultraGraphics) ensureComposer().render();
     else renderer.render(scene, activeCamera);
     needsRender = false;
   }
 }
 
-composer.render();
+renderer.render(scene, activeCamera);
 requestAnimationFrame(animate);

@@ -329,6 +329,7 @@ export function populateSharedHallwayAndApt19(
   addStaticBox(0.36, 0.06, 0.36, -1.52, 0.53, -0.78, new THREE.MeshStandardMaterial({ color: '#e8e0d0' }));
 
   const f19Pivot = new THREE.Group();
+  f19Pivot.userData.dynamic = true;
   f19Pivot.position.set(-1.17, 0, -0.45);
   group.add(f19Pivot);
   const f19DoorMats = [
@@ -543,6 +544,7 @@ export function populateSharedHallwayAndApt19(
     rg.add(pin);
 
     const backPivot = new THREE.Group();
+    backPivot.userData.dynamic = true;
     backPivot.position.set(0, 0.36, -0.34);
     rg.add(backPivot);
     const backMesh = addRoundedBox(0.8, 0.68, 0.22, 0.08, 3, 0, 0.34, 0, matLeather, false, backPivot);
@@ -551,6 +553,7 @@ export function populateSharedHallwayAndApt19(
     addRoundedBox(0.74, 0.2, 0.08, 0.04, 2, 0, 0.28, 0.09, matLeather, false, backPivot);
 
     const footPivot = new THREE.Group();
+    footPivot.userData.dynamic = true;
     footPivot.position.set(0, 0.24, 0.38);
     rg.add(footPivot);
     const footMesh = addRoundedBox(0.68, 0.14, 0.38, 0.05, 2, 0, -0.1, 0.04, matLeather, false, footPivot);
@@ -711,6 +714,7 @@ export function populateSharedHallwayAndApt19(
   pizzaSaver.position.set(-6.62, 0.495, -0.82);
   group.add(pizzaPie, pizzaSaver);
   const pizzaLidPivot = new THREE.Group();
+  pizzaLidPivot.userData.dynamic = true;
   pizzaLidPivot.position.set(-6.62, 0.48, -1.0);
   group.add(pizzaLidPivot);
   const lidSideMat = new THREE.MeshStandardMaterial({ color: '#efe8db', roughness: 0.78 });
@@ -873,6 +877,7 @@ export function populateSharedHallwayAndApt19(
     new THREE.PlaneGeometry(1.26, 0.58),
     new THREE.MeshPhysicalMaterial({ color: '#7ed0db', transparent: true, opacity: 0.72, roughness: 0.12 })
   );
+  water19.userData.dynamic = true;
   water19.rotation.x = -Math.PI / 2;
   water19.position.set(-4.35, 0.36, -4.72);
   water19.visible = false;
@@ -917,6 +922,7 @@ export function populateSharedHallwayAndApt19(
     textureHeight: 512,
     color: 0x9aa2aa,
   });
+  apt19Mirror.userData.dynamic = true;
   apt19Mirror.position.set(-3.115, 1.52, -4.45);
   apt19Mirror.rotation.y = -Math.PI / 2;
   group.add(apt19Mirror);

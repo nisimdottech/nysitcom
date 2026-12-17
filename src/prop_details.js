@@ -99,6 +99,7 @@ export function buildDetailedMicrowave({
 
   // Rotating glass turntable + paper plate + pepperoni pizza slice inside cavity
   const turntable = new THREE.Group();
+  turntable.userData.dynamic = true;
   turntable.position.set(-0.06, 0.042, 0.0);
   mwGroup.add(turntable);
 
@@ -384,6 +385,7 @@ export function buildDetailedStove({
 
   // Oven Door Assembly (4-piece frame around dark glass window + tubular chrome handle)
   const ovenPivot = new THREE.Group();
+  ovenPivot.userData.dynamic = true;
   ovenPivot.position.set(0, 0.21, 0.3);
   sg.add(ovenPivot);
 
@@ -476,6 +478,7 @@ export function buildDetailedKettle({ group, x, y, z, mats, updaters, registerIn
       new THREE.SphereGeometry(0.026, 8, 8),
       new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 })
     );
+    p.userData.dynamic = true;
     p.position.set(x + 0.12, y + 0.16, z);
     group.add(p);
     kettleSteam.push({ mesh: p, phase: i * 0.25 });
@@ -826,6 +829,7 @@ export function buildDetailedCoffeeMaker({ group, x, y, z, mats, updaters, regis
       new THREE.SphereGeometry(0.024, 8, 8),
       new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 })
     );
+    p.userData.dynamic = true;
     p.position.set(x, y + 0.25, z + 0.055);
     group.add(p);
     coffeeSteam.push({ mesh: p, phase: i * 0.25 });
@@ -874,11 +878,13 @@ export function buildDetailedTurntable({ group, x, y, z, mats, updaters, registe
   const platter = new THREE.Mesh(new THREE.CylinderGeometry(0.128, 0.132, 0.014, 26), mats.chrome);
   platter.position.set(-0.04, 0.064, 0);
   const vinyl = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.006, 26), mats.black);
+  vinyl.userData.dynamic = true;
   vinyl.position.set(-0.04, 0.072, 0);
   const label = new THREE.Mesh(
     new THREE.CylinderGeometry(0.042, 0.042, 0.007, 18),
     new THREE.MeshStandardMaterial({ color: '#c84232', roughness: 0.45 })
   );
+  label.userData.dynamic = true;
   label.position.set(-0.04, 0.073, 0);
   const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.018, 8), mats.chrome);
   spindle.position.set(-0.04, 0.08, 0);
@@ -979,6 +985,7 @@ export function buildDetailedFoosball({ group, colliders, x, y, z, mats, updater
   const foosRods = [];
   [-0.5, -0.3, -0.1, 0.1, 0.3, 0.5].forEach((rz, idx) => {
     const rodGroup = new THREE.Group();
+    rodGroup.userData.dynamic = true;
     rodGroup.position.set(0, 0.85, rz);
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 1.18, 8), mats.chrome);
     rod.rotation.z = Math.PI / 2;

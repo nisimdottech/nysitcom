@@ -237,6 +237,7 @@ export function createFurnitureContext({ audio, onCaption, onTextureLoaded = nul
     extraBuilder = null,
   }) {
     const pivot = new THREE.Group();
+    pivot.userData.dynamic = true;
     pivot.position.set(hingeX, 0, hingeZ);
     group.add(pivot);
 
@@ -374,6 +375,7 @@ export function createFurnitureContext({ audio, onCaption, onTextureLoaded = nul
     baseColor = '#489a9c',
   }) {
     const lGroup = new THREE.Group();
+    lGroup.userData.dynamic = true;
     lGroup.position.set(x, y, z);
     group.add(lGroup);
 
