@@ -651,9 +651,10 @@ export function populateSharedHallwayAndApt19(
   });
 
   // ==================== D. APT 19 LIVING ROOM (PBR LEATHER RECLINERS, TV, SOFA, PAT) ====================
+  const apt19RugTex = createRugTexture('apt19');
   const apt19Rug = new THREE.Mesh(
     new THREE.BoxGeometry(2.55, 0.014, 3.85),
-    new THREE.MeshStandardMaterial({ map: createRugTexture('apt19'), roughness: 0.94 })
+    new THREE.MeshStandardMaterial({ map: apt19RugTex, roughness: 0.94 })
   );
   apt19Rug.position.set(-6.6, 0.007, 0.65);
   apt19Rug.receiveShadow = true;
