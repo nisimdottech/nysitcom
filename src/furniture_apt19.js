@@ -19,6 +19,8 @@ import {
   createKeyboardTexture,
   createCerealBoxTexture,
   createThrowPillowTexture,
+  createShowerCurtainTexture,
+  createWickerTexture,
 } from './textures.js';
 import {
   buildDetailedMicrowave,
@@ -873,6 +875,37 @@ export function populateSharedHallwayAndApt19(
   curtainRod.position.set(-4.35, 2.04, -4.36);
   group.add(tubDrain, tubSpout, showerPipe, showerHead, curtainRod);
 
+  // Pleated blue-and-white striped shower curtain hung with chrome rings on west side of rod (east stays open)
+  const stripeCurtainMat = new THREE.MeshStandardMaterial({
+    map: createShowerCurtainTexture('stripe'),
+    roughness: 0.86,
+    side: THREE.DoubleSide,
+  });
+  for (let i = 0; i < 7; i++) {
+    const px = -5.06 + i * 0.135;
+    const fold = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 1.82, 10), stripeCurtainMat);
+    fold.position.set(px, 1.12, -4.36 + (i % 2 === 0 ? 0.015 : -0.015));
+    fold.castShadow = true;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.0035, 6, 10), mats.chrome);
+    ring.rotation.y = Math.PI / 2;
+    ring.position.set(px, 2.04, -4.36);
+    group.add(fold, ring);
+  }
+
+  // Tub Ledge Toiletries + Chandler's Yellow Plastic Toy Boat
+  const sBottle19 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.022, 0.024, 0.12, 10),
+    new THREE.MeshStandardMaterial({ color: '#3b6ea5', roughness: 0.35 })
+  );
+  sBottle19.position.set(-4.16, 0.54, -4.37);
+  addRoundedBox(0.065, 0.02, 0.042, 0.006, 2, -4.06, 0.49, -4.37, new THREE.MeshStandardMaterial({ color: '#f2ece0', roughness: 0.45 }));
+  addRoundedBox(0.075, 0.036, 0.055, 0.012, 2, -3.98, 0.498, -4.37, new THREE.MeshStandardMaterial({ color: '#5c95c2', roughness: 0.92 }));
+  const toyBoatHull = addRoundedBox(0.11, 0.032, 0.052, 0.01, 2, -3.84, 0.496, -4.37, new THREE.MeshStandardMaterial({ color: '#ecc03a', roughness: 0.3 }));
+  addStaticBox(0.048, 0.026, 0.036, -3.84, 0.525, -4.37, new THREE.MeshStandardMaterial({ color: '#f4f4f4', roughness: 0.3 }));
+  const boatStack = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 0.025, 8), new THREE.MeshStandardMaterial({ color: '#cc3d36', roughness: 0.4 }));
+  boatStack.position.set(-3.83, 0.548, -4.37);
+  group.add(sBottle19, boatStack);
+
   const water19 = new THREE.Mesh(
     new THREE.PlaneGeometry(1.26, 0.58),
     new THREE.MeshPhysicalMaterial({ color: '#7ed0db', transparent: true, opacity: 0.72, roughness: 0.12 })
@@ -927,6 +960,50 @@ export function populateSharedHallwayAndApt19(
   apt19Mirror.rotation.y = -Math.PI / 2;
   group.add(apt19Mirror);
 
+  // Apt 19 Vanity Toiletries, Twin Chrome Vanity Sconces, TP Holder, Trash Can & Canvas Hamper
+  const mug19 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.026, 0.022, 0.072, 10),
+    new THREE.MeshStandardMaterial({ color: '#456a8c', roughness: 0.38 })
+  );
+  mug19.position.set(-3.2, 0.816, -4.23);
+  const shaveCan = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.024, 0.024, 0.13, 12),
+    new THREE.MeshStandardMaterial({ color: '#d8453c', roughness: 0.32 })
+  );
+  shaveCan.position.set(-3.18, 0.845, -4.64);
+  const soapPump19 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.025, 0.028, 0.09, 10),
+    new THREE.MeshStandardMaterial({ color: '#7ea2b8', roughness: 0.35 })
+  );
+  soapPump19.position.set(-3.2, 0.825, -4.55);
+  group.add(mug19, shaveCan, soapPump19);
+  for (const [tz, tc] of [[-4.24, '#d9534f'], [-4.22, '#5bc0de']]) {
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.105, 6), new THREE.MeshStandardMaterial({ color: tc }));
+    br.position.set(-3.2, 0.85, tz);
+    br.rotation.x = tz < -4.23 ? -0.15 : 0.15;
+    group.add(br);
+  }
+  const sconceMat19 = new THREE.MeshStandardMaterial({ color: '#f6f3ee', emissive: '#ffe0aa', emissiveIntensity: 0.72, roughness: 0.42, side: THREE.DoubleSide });
+  for (const sz of [-4.06, -4.84]) {
+    const sBack = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.018, 12), mats.chrome);
+    sBack.rotation.z = Math.PI / 2;
+    sBack.position.set(-3.095, 1.54, sz);
+    const sArm = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 8), mats.chrome);
+    sArm.rotation.z = Math.PI / 2;
+    sArm.position.set(-3.14, 1.54, sz);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.052, 0.095, 12, 1, true), sconceMat19);
+    shade.position.set(-3.18, 1.59, sz);
+    group.add(sBack, sArm, shade);
+  }
+  addStaticBox(0.14, 0.02, 0.02, -3.14, 0.62, -3.62, mats.chrome);
+  const tpRoll19 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.105, 12), new THREE.MeshStandardMaterial({ color: '#f4f1ec', roughness: 0.88 }));
+  tpRoll19.rotation.z = Math.PI / 2;
+  tpRoll19.position.set(-3.16, 0.62, -3.62);
+  const bathCan19 = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.088, 0.24, 14), mats.chrome);
+  bathCan19.position.set(-3.26, 0.12, -3.02);
+  group.add(tpRoll19, bathCan19);
+  addRoundedBox(0.32, 0.52, 0.32, 0.02, 2, -5.08, 0.26, -4.02, new THREE.MeshStandardMaterial({ map: createWickerTexture(), roughness: 0.88 }));
+
   buildDetailedToilet({ group, colliders, x: -3.32, y: 0, z: -3.35, rotY: -Math.PI / 2, mats });
 
   // ==================== F. CHANDLER'S & JOEY'S BEDROOMS ====================
@@ -941,6 +1018,23 @@ export function populateSharedHallwayAndApt19(
     dir: 1,
     openDeltaY: -1.48,
     doorMat: mats.creamDoor,
+    customCaption: (open) =>
+      open
+        ? "Opened Chandler's bedroom door — still bolted together from when Joey sawed it in half!"
+        : "Closed Chandler's sawed-in-half bedroom door.",
+    extraBuilder: (doorGroup) => {
+      // Iconic S3 "The One With the Cat" sawed-in-half horizontal kerf + twin steel mending plates
+      const sawLine = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.014, 0.802), mats.black);
+      sawLine.position.set(0, 1.08, 0.4);
+      doorGroup.add(sawLine);
+      for (const sideX of [-0.034, 0.034]) {
+        for (const mz of [0.22, 0.58]) {
+          const plate = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.14, 0.08), mats.chrome);
+          plate.position.set(sideX, 1.08, mz);
+          doorGroup.add(plate);
+        }
+      }
+    },
   });
 
   addContactShadow(-10.1, -0.25, 1.85, 2.0);
@@ -1034,6 +1128,34 @@ export function populateSharedHallwayAndApt19(
   addRoundedBox(0.92, 0.82, 0.46, 0.02, 2, -9.55, 0.41, 1.82, mats.walnut, true);
   addCaseworkFronts({ x: -9.55, y: 0.41, z: 1.82, width: 0.92, height: 0.78, depth: 0.46, face: '-z', style: 'drawers', rows: 4, cols: 1, mat: mats.walnut });
 
+  // Chandler's Venetian Blinds, Woven Area Rug, Framed Art, Nightstand Alarm Clock & Desk Mug/Floppies
+  const blindMat19 = new THREE.MeshStandardMaterial({ color: '#ece7df', roughness: 0.45 });
+  for (const bx of [-10.825, -9.375]) {
+    for (let s = 0; s < 10; s++) {
+      addStaticBox(0.88, 0.012, 0.024, bx, 0.98 + s * 0.125, -1.33, blindMat19);
+    }
+  }
+  const chRug = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.2, 1.9),
+    new THREE.MeshStandardMaterial({ map: apt19RugTex, color: '#9eb2c4', roughness: 0.92 })
+  );
+  chRug.rotation.x = -Math.PI / 2;
+  chRug.position.set(-10.1, 0.006, 0.42);
+  chRug.receiveShadow = true;
+  group.add(chRug);
+  addFramedArt(createFramedArtTexture('knicks'), 0.48, 0.62, -11.71, 1.62, 0.45, Math.PI / 2);
+  addFramedArt(createFramedArtTexture('geometric'), 0.42, 0.54, -9.55, 1.64, 2.11, Math.PI);
+  addRoundedBox(0.085, 0.055, 0.045, 0.01, 2, -11.02, 0.548, -0.92, mats.black);
+  const deskMug = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.036, 0.032, 0.085, 12),
+    new THREE.MeshStandardMaterial({ color: '#d8cfb8', roughness: 0.35 })
+  );
+  deskMug.position.set(-10.72, 0.782, 1.62);
+  group.add(deskMug);
+  for (let d = 0; d < 3; d++) {
+    addStaticBox(0.09, 0.006, 0.092, -11.24, 0.743 + d * 0.007, 1.82, mats.black);
+  }
+
   createHingedDoor({
     id: 'joey-door',
     name: "Joey's Bedroom Door",
@@ -1102,7 +1224,25 @@ export function populateSharedHallwayAndApt19(
   addRoundedBox(0.74, 0.48, 0.18, 0.06, 3, 0, 0.52, -0.28, matLeather, false, jChairG);
   addRoundedBox(0.16, 0.38, 0.72, 0.06, 3, -0.35, 0.38, 0, matLeather, false, jChairG);
   addRoundedBox(0.16, 0.38, 0.72, 0.06, 3, 0.35, 0.38, 0, matLeather, false, jChairG);
+  addRoundedBox(0.58, 0.24, 0.12, 0.03, 2, 0, 0.76, -0.28, new THREE.MeshStandardMaterial({ color: '#3b597d', roughness: 0.86 }), false, jChairG);
   colliders.push({ minX: -9.36, maxX: -8.6, minZ: 4.77, maxZ: 5.53 });
+
+  // Joey's Iconic Posters (Scarface, Guinness - ZERO faces), Area Rug, Audition Scripts & Alarm Clock
+  addFramedArt(createFramedArtTexture('scarface'), 0.58, 0.78, -9.95, 1.66, 2.29, 0);
+  addFramedArt(createFramedArtTexture('guinness'), 0.54, 0.74, -8.49, 1.66, 4.0, -Math.PI / 2);
+  const joeyRug = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.0, 1.8),
+    new THREE.MeshStandardMaterial({ map: apt19RugTex, color: '#c48066', roughness: 0.92 })
+  );
+  joeyRug.rotation.x = -Math.PI / 2;
+  joeyRug.position.set(-10.15, 0.006, 3.95);
+  joeyRug.receiveShadow = true;
+  group.add(joeyRug);
+  addRoundedBox(0.085, 0.055, 0.045, 0.01, 2, -11.34, 0.548, 3.16, mats.black);
+  for (let s = 0; s < 3; s++) {
+    const script = addStaticBox(0.22, 0.01, 0.28, -9.95, 0.825 + s * 0.011, 2.52, new THREE.MeshStandardMaterial({ color: '#f4efe2', roughness: 0.85 }));
+    script.rotation.y = (s - 1) * 0.14;
+  }
 
   addFramedArt(createFramedArtTexture('knicks'), 0.56, 0.7, -4.72, 1.72, 3.0, Math.PI / 2, arch.southCutawayMeshes);
   addFramedArt(createFramedArtTexture('abstract'), 0.64, 0.78, -3.65, 1.74, 2.61, Math.PI, arch.southCutawayMeshes);

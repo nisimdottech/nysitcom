@@ -488,6 +488,12 @@ const PRESET_VIEWS = [
   },
   {
     key: '',
+    label: 'Apt 20 · Bathroom',
+    pos: new THREE.Vector3(3.16, EYE_HEIGHT, -4.68),
+    lookAt: new THREE.Vector3(2.48, 1.08, -5.38),
+  },
+  {
+    key: '',
     label: 'Apt 19 · Bathroom',
     pos: new THREE.Vector3(-4.55, EYE_HEIGHT, -3.25),
     lookAt: new THREE.Vector3(-3.6, 1.15, -4.55),

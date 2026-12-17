@@ -14,6 +14,9 @@ import {
   createRadioDialTexture,
   createPhoneKeypadTexture,
   createThrowPillowTexture,
+  createShowerCurtainTexture,
+  createWickerTexture,
+  createCheckeredBathTileTexture,
 } from './textures.js';
 import {
   buildDetailedStove,
@@ -155,11 +158,45 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   addRoundedBox(0.42, 0.42, 0.42, 0.06, 2, 1.38, 0.21, 1.68, new THREE.MeshStandardMaterial({ color: '#b88270', roughness: 0.85 }), true);
   addRoundedBox(0.42, 0.42, 0.42, 0.06, 2, 2.78, 0.21, 1.68, new THREE.MeshStandardMaterial({ color: '#b88270', roughness: 0.85 }), true);
 
+  // Entryway Brass Key Hooks beside Door 20 & Framed Botanical Print above Vestibule Console
+  addStaticBox(0.025, 0.14, 0.34, 1.095, 1.38, 1.48, mats.walnut);
+  for (const kz of [1.38, 1.48, 1.58]) {
+    const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.028, 8), mats.brass);
+    hook.rotation.z = Math.PI / 2;
+    hook.position.set(1.115, 1.36, kz);
+    group.add(hook);
+  }
+  addFramedArt(createFramedArtTexture('botanical'), 0.44, 0.56, 2.08, 1.44, 1.91, Math.PI, arch.southCutawayMeshes);
+
   // ==================== 2. U/C KITCHEN WITH 45° NW WALL & DINING NOOK ====================
   addStaticBox(1.56, 0.88, 0.6, 1.86, 0.44, -0.18, matTurquoise, true);
   addCaseworkFronts({ x: 1.86, y: 0.44, z: -0.18, width: 1.56, height: 0.84, depth: 0.6, face: '-z', style: 'cabinets', cols: 3, mat: matTurquoise });
   addCaseworkFronts({ x: 1.86, y: 0.44, z: -0.18, width: 1.56, height: 0.84, depth: 0.6, face: '+z', style: 'doors', cols: 3, mat: matTurquoise });
   addRoundedBox(1.6, 0.05, 0.64, 0.015, 2, 1.86, 0.905, -0.18, mats.oak);
+
+  // Hanging Hammered Copper Pot & Pan Rack suspended above Kitchen Peninsula
+  const matCopperPan = new THREE.MeshStandardMaterial({ color: '#c8734b', roughness: 0.24, metalness: 0.88 });
+  addStaticBox(1.12, 0.028, 0.36, 1.86, 2.18, -0.18, mats.black);
+  for (const [cx, cz] of [[1.38, -0.18], [2.34, -0.18]]) {
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.76, 8), mats.brass);
+    chain.position.set(cx, 2.56, cz);
+    group.add(chain);
+  }
+  [
+    [1.46, 0.11, 0.035],
+    [1.72, 0.09, 0.09],
+    [2.0, 0.125, 0.04],
+    [2.24, 0.095, 0.075],
+  ].forEach(([px, rad, depth], idx) => {
+    const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.09, 6), mats.brass);
+    hook.position.set(px, 2.12, -0.18);
+    const pan = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 0.92, depth, 14), matCopperPan);
+    pan.rotation.x = Math.PI / 2;
+    pan.position.set(px, 1.98 - (idx % 2) * 0.04, -0.18);
+    const pHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.14, 6), mats.brass);
+    pHandle.position.set(px, 2.11 - (idx % 2) * 0.04, -0.18);
+    group.add(hook, pan, pHandle);
+  });
 
   addStaticBox(0.6, 0.88, 0.62, 1.36, 0.44, -0.76, matTurquoise, true);
   addCaseworkFronts({ x: 1.36, y: 0.44, z: -0.76, width: 0.6, height: 0.84, depth: 0.62, face: '+x', style: 'cabinets', cols: 1, mat: matTurquoise });
@@ -896,6 +933,145 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
     group.add(h);
   }
 
+  // Tall brass shower riser, curved gooseneck, bell showerhead & wrap-around oval brass curtain ring
+  const riser20 = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 1.4, 10), mats.brass);
+  riser20.position.set(3.48, 1.42, -4.08);
+  const showerHead20 = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.052, 0.055, 14), mats.brass);
+  showerHead20.position.set(3.32, 2.02, -4.08);
+  showerHead20.rotation.z = 0.52;
+  const swanNeck20 = new THREE.Mesh(
+    new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(3.48, 2.12, -4.08),
+        new THREE.Vector3(3.42, 2.17, -4.08),
+        new THREE.Vector3(3.34, 2.08, -4.08),
+      ]),
+      8,
+      0.011,
+      8,
+      false
+    ),
+    mats.brass
+  );
+  const curtainLoop20 = new THREE.Mesh(new THREE.TorusGeometry(0.415, 0.013, 10, 36), mats.brass);
+  curtainLoop20.rotation.x = Math.PI / 2;
+  curtainLoop20.scale.set(1.62, 0.94, 1);
+  curtainLoop20.position.set(2.8, 2.12, -4.08);
+  const loopWallBrace = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.14, 8), mats.brass);
+  loopWallBrace.rotation.x = Math.PI / 2;
+  loopWallBrace.position.set(2.8, 2.12, -3.72);
+  group.add(riser20, showerHead20, swanNeck20, curtainLoop20, loopWallBrace);
+  for (const rx of [2.35, 3.25]) {
+    const rodHanger = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.72, 8), mats.brass);
+    rodHanger.position.set(rx, 2.48, -4.08);
+    group.add(rodHanger);
+  }
+
+  // Pleated vintage floral shower curtain wrapped around south/west/east of tub (pulled open along north front)
+  const floralCurtainMat = new THREE.MeshStandardMaterial({
+    map: createShowerCurtainTexture('floral'),
+    roughness: 0.86,
+    side: THREE.DoubleSide,
+  });
+  for (let i = 0; i <= 14; i++) {
+    const theta = -0.14 * Math.PI + (i / 14) * (1.28 * Math.PI);
+    const px = 2.8 + Math.cos(theta) * 0.665;
+    const pz = -4.08 + Math.sin(theta) * 0.388;
+    const fold = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 1.86, 10), floralCurtainMat);
+    fold.position.set(px, 1.18, pz);
+    fold.castShadow = true;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.0035, 6, 10), mats.brass);
+    ring.rotation.y = theta;
+    ring.position.set(px, 2.12, pz);
+    group.add(fold, ring);
+  }
+
+  // Wooden bath caddy across tub rim with scented jar candle, amber bath oil & sponge
+  addStaticBox(0.2, 0.024, 0.76, 2.65, 0.625, -4.08, mats.oak);
+  const bathCandle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.032, 0.03, 0.065, 12),
+    new THREE.MeshStandardMaterial({ color: '#f5ead6', roughness: 0.4 })
+  );
+  bathCandle.position.set(2.65, 0.67, -4.22);
+  const candleGlow = new THREE.Mesh(
+    new THREE.SphereGeometry(0.01, 8, 8),
+    new THREE.MeshStandardMaterial({ color: '#ffd98a', emissive: '#ffaa38', emissiveIntensity: 1.5 })
+  );
+  candleGlow.position.set(2.65, 0.715, -4.22);
+  const oilBottle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.024, 0.028, 0.11, 10),
+    new THREE.MeshPhysicalMaterial({ color: '#c47b38', transparent: true, opacity: 0.82, roughness: 0.15 })
+  );
+  oilBottle.position.set(2.65, 0.692, -3.96);
+  const bathSponge = addRoundedBox(0.09, 0.045, 0.065, 0.016, 2, 2.65, 0.66, -4.09, new THREE.MeshStandardMaterial({ color: '#e6ca7a', roughness: 0.94 }));
+  group.add(bathCandle, candleGlow, oilBottle);
+
+  // Plush plum woven oval bath mat in front of tub
+  const bathMat20 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.32, 0.014, 24),
+    new THREE.MeshStandardMaterial({ color: '#7a5a8c', roughness: 0.94 })
+  );
+  bathMat20.scale.set(1.35, 1, 0.8);
+  bathMat20.position.set(2.62, 0.007, -4.64);
+  bathMat20.receiveShadow = true;
+  group.add(bathMat20);
+
+  // S3E5 "The One With Frank Jr." Clean Original Floor Tile Patch + Interactive Slideable Wicker Hamper
+  const cleanTilePatch = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.42, 0.36),
+    new THREE.MeshStandardMaterial({
+      map: createCheckeredBathTileTexture({ repeatX: 0.75, repeatY: 0.65 }).map,
+      color: '#fffbf2',
+      emissive: '#f5ebd8',
+      emissiveIntensity: 0.12,
+      roughness: 0.25,
+    })
+  );
+  cleanTilePatch.rotation.x = -Math.PI / 2;
+  cleanTilePatch.position.set(2.08, 0.004, -4.88);
+  cleanTilePatch.receiveShadow = true;
+  group.add(cleanTilePatch);
+
+  const wickerTex = createWickerTexture();
+  const matWicker = new THREE.MeshStandardMaterial({ map: wickerTex, roughness: 0.86 });
+  const hamperGroup = new THREE.Group();
+  hamperGroup.userData.dynamic = true;
+  hamperGroup.position.set(2.08, 0, -4.88);
+  group.add(hamperGroup);
+  const hamperBody = addRoundedBox(0.36, 0.54, 0.32, 0.03, 2, 0, 0.27, 0, matWicker, false, hamperGroup);
+  const hamperRim = addRoundedBox(0.38, 0.04, 0.34, 0.015, 2, 0, 0.54, 0, mats.walnut, false, hamperGroup);
+  const hamperLid = addRoundedBox(0.37, 0.035, 0.33, 0.015, 2, 0, 0.575, 0, matWicker, false, hamperGroup);
+  const hamperStrap = addStaticBox(0.06, 0.08, 0.014, 0, 0.51, 0.172, mats.walnut, false, hamperGroup);
+
+  const hamperState = { moved: false, t: 0 };
+  updaters.push((dt) => {
+    const target = hamperState.moved ? 1 : 0;
+    if (Math.abs(target - hamperState.t) > 0.005) {
+      hamperState.t += (target - hamperState.t) * Math.min(1, dt * 8);
+      hamperGroup.position.x = THREE.MathUtils.lerp(2.08, 2.52, hamperState.t);
+      return true;
+    }
+    hamperGroup.position.x = THREE.MathUtils.lerp(2.08, 2.52, target);
+    return false;
+  });
+
+  registerInteractable({
+    id: 'apt20-hamper',
+    name: "Monica's Laundry Hamper",
+    getActionLabel: () => (hamperState.moved ? 'Put hamper back' : 'Move hamper'),
+    hitMeshes: [hamperBody, hamperLid, hamperRim],
+    focusPoint: new THREE.Vector3(2.08, 0.35, -4.88),
+    onInteract: () => {
+      hamperState.moved = !hamperState.moved;
+      audio.playDoor(hamperState.moved);
+      onCaption(
+        hamperState.moved
+          ? 'Look under the hamper — the bright original color the bathroom tiles used to be!'
+          : 'Slid the wicker hamper back over the clean floor patch.'
+      );
+    },
+  });
+
   const water20 = new THREE.Mesh(
     new THREE.CircleGeometry(0.38, 20),
     new THREE.MeshPhysicalMaterial({ color: '#7ed0db', transparent: true, opacity: 0.7, roughness: 0.12 })
@@ -959,7 +1135,116 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   apt20Mirror.position.set(3.22, 1.54, -5.875);
   group.add(apt20Mirror);
 
+  // Vanity Wall Shelf, Toothbrush Tumbler, Soap Dish, Lotion Bottles & Twin Brass Tulip Sconces
+  addStaticBox(0.54, 0.014, 0.13, 3.22, 1.04, -5.82, mats.glassBlue);
+  for (const bx of [3.0, 3.44]) addStaticBox(0.02, 0.036, 0.12, bx, 1.03, -5.83, mats.brass);
+  const tbCup = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.028, 0.024, 0.075, 12),
+    new THREE.MeshStandardMaterial({ color: '#4ea3a6', roughness: 0.35 })
+  );
+  tbCup.position.set(3.04, 1.085, -5.81);
+  group.add(tbCup);
+  for (const [tx, tc] of [[3.03, '#e05a6d'], [3.05, '#5b9bd5']]) {
+    const brush = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.004, 0.004, 0.11, 6),
+      new THREE.MeshStandardMaterial({ color: tc, roughness: 0.4 })
+    );
+    brush.position.set(tx, 1.12, -5.81);
+    brush.rotation.z = tx < 3.04 ? 0.16 : -0.14;
+    group.add(brush);
+  }
+  const soapDish = addRoundedBox(0.09, 0.012, 0.06, 0.005, 2, 3.38, 1.053, -5.81, tubPorcelain);
+  const pinkSoap = addRoundedBox(0.055, 0.018, 0.036, 0.007, 2, 3.38, 1.066, -5.81, new THREE.MeshStandardMaterial({ color: '#e6a5b8', roughness: 0.5 }));
+  const pBottle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.02, 0.024, 0.08, 10),
+    new THREE.MeshPhysicalMaterial({ color: '#d8b4e2', transparent: true, opacity: 0.78, roughness: 0.12 })
+  );
+  pBottle.position.set(3.22, 1.087, -5.82);
+  group.add(pBottle);
+
+  const sconceGlassMat = new THREE.MeshStandardMaterial({
+    color: '#fff6e4',
+    emissive: '#ffd596',
+    emissiveIntensity: 0.75,
+    roughness: 0.4,
+    side: THREE.DoubleSide,
+  });
+  for (const sx of [2.8, 3.62]) {
+    const sPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 14), mats.brass);
+    sPlate.rotation.x = Math.PI / 2;
+    sPlate.position.set(sx, 1.56, -5.89);
+    const sArm = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.09, 8), mats.brass);
+    sArm.rotation.x = Math.PI / 2;
+    sArm.position.set(sx, 1.56, -5.84);
+    const tulip = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.058, 0.1, 14, 1, true), sconceGlassMat);
+    tulip.position.set(sx, 1.61, -5.8);
+    group.add(sPlate, sArm, tulip);
+  }
+
+  // Brass Hand-Towel Ring beside Sink + Wall Towel Bar with Lavender & Cream Bath Towels
+  const tRing = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.007, 8, 18), mats.brass);
+  tRing.rotation.y = Math.PI / 2;
+  tRing.position.set(3.68, 1.06, -5.56);
+  group.add(tRing);
+  addRoundedBox(0.032, 0.34, 0.16, 0.01, 2, 3.67, 0.89, -5.56, new THREE.MeshStandardMaterial({ color: '#c49cb8', roughness: 0.9 }));
+  addStaticBox(0.56, 0.02, 0.02, 3.32, 1.22, -3.72, mats.brass);
+  addRoundedBox(0.24, 0.42, 0.036, 0.012, 2, 3.2, 1.02, -3.74, new THREE.MeshStandardMaterial({ color: '#8d72a6', roughness: 0.92 }));
+  addRoundedBox(0.22, 0.4, 0.036, 0.012, 2, 3.46, 1.03, -3.74, new THREE.MeshStandardMaterial({ color: '#efe8dd', roughness: 0.92 }));
+
   buildDetailedToilet({ group, colliders, x: 2.2, y: 0, z: -5.58, rotY: 0, mats });
+
+  // White Distressed Over-the-Toilet Etagere Shelf (straddling toilet tank) + Rolled Towels, Basket, Tissue & Ivy
+  for (const ex of [1.92, 2.48]) {
+    addStaticBox(0.034, 1.92, 0.24, ex, 0.96, -5.81, mats.distressedWhite);
+  }
+  for (const sy of [1.22, 1.56, 1.9]) {
+    addStaticBox(0.58, 0.026, 0.24, 2.2, sy, -5.81, mats.distressedWhite);
+  }
+  [
+    [-0.14, '#c49cb8'],
+    [-0.04, '#8d72a6'],
+    [0.06, '#f0e9df'],
+  ].forEach(([dx, col], idx) => {
+    const rTowel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.042, 0.042, 0.2, 12),
+      new THREE.MeshStandardMaterial({ color: col, roughness: 0.92 })
+    );
+    rTowel.rotation.x = Math.PI / 2;
+    rTowel.position.set(2.2 + dx, idx === 1 ? 1.32 : 1.275, -5.8);
+    group.add(rTowel);
+  });
+  addRoundedBox(0.22, 0.11, 0.18, 0.015, 2, 2.06, 1.625, -5.8, matWicker);
+  addRoundedBox(0.16, 0.075, 0.11, 0.01, 2, 2.34, 1.61, -5.8, new THREE.MeshStandardMaterial({ color: '#c48aa8', roughness: 0.72 }));
+  const tissueTuft = addRoundedBox(0.05, 0.05, 0.02, 0.008, 2, 2.34, 1.67, -5.8, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }));
+  for (const [bx, bc] of [[2.02, '#4ea3a6'], [2.09, '#d8c5a0']]) {
+    const sBtl = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.027, 0.14, 10), new THREE.MeshStandardMaterial({ color: bc, roughness: 0.35 }));
+    sBtl.position.set(bx, 1.98, -5.8);
+    group.add(sBtl);
+  }
+  const bathPlant = addPottedPlant(2.38, -5.8, 0.36);
+  bathPlant.position.y = 1.915;
+
+  // Brass TP holder + roll, Porcelain toilet brush & holder, Brass wastebasket, Analog Scale & Framed Botanical Art
+  addStaticBox(0.02, 0.02, 0.14, 1.92, 0.62, -5.54, mats.brass);
+  const tpRoll20 = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.11, 14), new THREE.MeshStandardMaterial({ color: '#f6f3ee', roughness: 0.88 }));
+  tpRoll20.rotation.x = Math.PI / 2;
+  tpRoll20.position.set(1.96, 0.62, -5.54);
+  const brushCup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.14, 12), tubPorcelain);
+  brushCup.position.set(2.6, 0.07, -5.78);
+  const brushStick = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.28, 8), mats.chrome);
+  brushStick.position.set(2.6, 0.22, -5.78);
+  const wasteBasket = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.088, 0.24, 16),
+    new THREE.MeshStandardMaterial({ color: '#d8cfb8', roughness: 0.5 })
+  );
+  wasteBasket.position.set(2.78, 0.12, -5.78);
+  group.add(tpRoll20, brushCup, brushStick, wasteBasket);
+  addRoundedBox(0.28, 0.036, 0.26, 0.012, 2, 2.16, 0.018, -5.24, tubPorcelain);
+  addStaticBox(0.09, 0.006, 0.06, 2.16, 0.038, -5.3, new THREE.MeshStandardMaterial({ color: '#222222', roughness: 0.3 }));
+
+  const bathArtTex = createFramedArtTexture('bathBotanical');
+  addFramedArt(bathArtTex, 0.34, 0.44, 3.68, 1.72, -5.42, -Math.PI / 2);
+  addFramedArt(bathArtTex, 0.34, 0.44, 1.91, 1.72, -5.62, Math.PI / 2);
 
   // ==================== 5. MONICA'S & RACHEL'S BEDROOMS ====================
   createHingedDoor({
@@ -985,6 +1270,35 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   addRoundedBox(0.44, 0.52, 0.44, 0.02, 2, 8.95, 0.26, -5.22, mats.distressedWhite, true);
   addCaseworkFronts({ x: 8.95, y: 0.26, z: -5.22, width: 0.44, height: 0.48, depth: 0.44, face: '+z', style: 'drawers', rows: 2, cols: 1, mat: mats.distressedWhite });
   createLampInteractable({ id: 'monica-lamp', name: "Monica's Bedside Lamp", x: 8.95, y: 0.52, z: -5.22, height: 0.38 });
+  // Nightstand Alarm Clock & Bedtime Novels + Folded Foot-of-Bed Throw + Olympic Poster + East Curtains + Rug + Corner Mirror
+  addRoundedBox(0.08, 0.06, 0.045, 0.01, 2, 9.04, 0.55, -5.08, mats.black);
+  addStaticBox(0.16, 0.028, 0.22, 8.88, 0.534, -5.08, new THREE.MeshStandardMaterial({ color: '#4d6b88', roughness: 0.8 }));
+  addStaticBox(0.14, 0.024, 0.2, 8.88, 0.56, -5.08, new THREE.MeshStandardMaterial({ color: '#a84e52', roughness: 0.8 }));
+  addRoundedBox(1.48, 0.045, 0.42, 0.02, 2, 9.95, 0.535, -3.72, new THREE.MeshStandardMaterial({ color: '#7ea296', roughness: 0.9 }));
+  addFramedArt(createFramedArtTexture('olympic'), 0.62, 0.8, 9.95, 1.72, -5.51, 0);
+  addFramedArt(createFramedArtTexture('botanical'), 0.44, 0.56, 7.91, 1.62, -2.95, Math.PI / 2);
+  const monicaRug = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.2, 1.8),
+    new THREE.MeshStandardMaterial({ map: apt20RugTex, color: '#e8ddd8', roughness: 0.92 })
+  );
+  monicaRug.rotation.x = -Math.PI / 2;
+  monicaRug.position.set(9.95, 0.006, -4.05);
+  monicaRug.receiveShadow = true;
+  group.add(monicaRug);
+  const mCurtRod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.48, 10), mats.brass);
+  mCurtRod.rotation.x = Math.PI / 2;
+  mCurtRod.position.set(11.44, 2.42, -3.6);
+  group.add(mCurtRod);
+  const mCurtMat = new THREE.MeshStandardMaterial({ color: '#ede3d6', roughness: 0.88 });
+  for (const cz of [-4.24, -4.16, -2.96, -3.04]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 2.24, 10), mCurtMat);
+    p.position.set(11.45, 1.28, cz);
+    group.add(p);
+  }
+  const mFloorMirrorF = addStaticBox(0.04, 1.56, 0.52, 8.26, 0.86, -5.18, mats.walnut);
+  mFloorMirrorF.rotation.y = Math.PI / 4;
+  const mFloorMirrorG = addStaticBox(0.01, 1.44, 0.42, 8.28, 0.86, -5.16, mats.chrome);
+  mFloorMirrorG.rotation.y = Math.PI / 4;
 
   addRoundedBox(1.1, 0.8, 0.46, 0.02, 2, 9.95, 0.4, -1.92, mats.distressedWhite, true);
   addCaseworkFronts({ x: 9.95, y: 0.4, z: -1.92, width: 1.1, height: 0.76, depth: 0.46, face: '-z', style: 'drawers', rows: 3, cols: 2, mat: mats.distressedWhite });
@@ -1052,6 +1366,56 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   addRoundedBox(1.42, 0.16, 1.54, 0.05, 3, 10.45, 0.44, -0.48, matRachelQuilt);
   addRoundedBox(1.38, 0.12, 0.26, 0.03, 2, 10.45, 0.46, -1.26, mPillowMat);
   for (const px of [10.14, 10.76]) addRoundedBox(0.5, 0.13, 0.3, 0.045, 2, px, 0.54, -1.24, mPillowMat);
+  [
+    ['berry', 10.26, 0.12],
+    ['plum', 10.64, -0.1],
+  ].forEach(([variant, px, tilt]) => {
+    const p = addRoundedBox(0.28, 0.24, 0.1, 0.035, 2, px, 0.58, -1.1, new THREE.MeshStandardMaterial({ map: createThrowPillowTexture(variant), roughness: 0.86 }));
+    p.rotation.x = -0.3;
+    p.rotation.z = tilt;
+  });
+
+  // Rachel's Vintage Parisian Print, Rose Rug, Draped East Window Curtains & Boutique Garment Rack
+  addFramedArt(createFramedArtTexture('frenchFashion'), 0.56, 0.72, 10.25, 1.65, -1.51, 0);
+  addFramedArt(createFramedArtTexture('bathBotanical'), 0.4, 0.52, 7.91, 1.62, 0.65, Math.PI / 2);
+  const rachelRug = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.1, 1.8),
+    new THREE.MeshStandardMaterial({ map: apt20RugTex, color: '#edd2d8', roughness: 0.92 })
+  );
+  rachelRug.rotation.x = -Math.PI / 2;
+  rachelRug.position.set(10.25, 0.006, 0.05);
+  rachelRug.receiveShadow = true;
+  group.add(rachelRug);
+  const rCurtRod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.48, 10), mats.brass);
+  rCurtRod.rotation.x = Math.PI / 2;
+  rCurtRod.position.set(11.44, 2.42, 0.25);
+  group.add(rCurtRod);
+  const rCurtMat = new THREE.MeshStandardMaterial({ color: '#efd6dc', roughness: 0.88 });
+  for (const cz of [-0.38, -0.3, 0.8, 0.88]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 2.24, 10), rCurtMat);
+    p.position.set(11.45, 1.28, cz);
+    group.add(p);
+  }
+  // Brass garment rack with 3 pastel dresses + Bloomingdale's-style shopping bag
+  for (const gz of [0.76, 1.6]) {
+    addStaticBox(0.38, 0.024, 0.03, 8.42, 0.012, gz, mats.brass);
+    const gPost = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.54, 8), mats.brass);
+    gPost.position.set(8.42, 0.78, gz);
+    group.add(gPost);
+  }
+  const gRail = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.86, 8), mats.brass);
+  gRail.rotation.x = Math.PI / 2;
+  gRail.position.set(8.42, 1.54, 1.18);
+  group.add(gRail);
+  [
+    [0.92, '#d87a90'],
+    [1.18, '#58789c'],
+    [1.42, '#f0e2c8'],
+  ].forEach(([dz, col]) => {
+    addRoundedBox(0.12, 0.78, 0.2, 0.025, 2, 8.42, 1.12, dz, new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 }));
+  });
+  addStaticBox(0.24, 0.3, 0.12, 8.42, 0.15, 0.62, new THREE.MeshStandardMaterial({ color: '#c49664', roughness: 0.82 }));
+  colliders.push({ minX: 8.15, maxX: 8.68, minZ: 0.54, maxZ: 1.66 });
 
   addRoundedBox(1.05, 0.74, 0.46, 0.02, 2, 10.25, 0.37, 1.45, mats.oak, true);
   addCaseworkFronts({ x: 10.25, y: 0.37, z: 1.45, width: 1.05, height: 0.7, depth: 0.46, face: '-z', style: 'drawers', rows: 3, cols: 2, mat: mats.oak });

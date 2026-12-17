@@ -7,6 +7,7 @@ import {
   createBrickTextures,
   createCheckeredBathTileTexture,
   createGridTileTexture,
+  createBathSubwayTileTexture,
 } from './textures.js';
 
 export const CEIL_Y = 2.95;
@@ -33,7 +34,7 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
   const purpleTex = createPlasterWallTexture('#735b94', 0.24, 0.16, 1994);
   const monicaWallTex = createPlasterWallTexture('#878ab3', 0.2, 0.14, 1995);
   const rachelWallTex = createPlasterWallTexture('#c99da6', 0.2, 0.14, 1996);
-  const bath20WallTex = createPlasterWallTexture('#9984b4', 0.18, 0.12, 1997);
+  const bath20WallTex = createPlasterWallTexture('#694d84', 0.18, 0.12, 1997);
 
   const hallWallTex = createPlasterWallTexture('#c5b294', 0.22, 0.15, 1998);
   const apt19LivingTex = createPlasterWallTexture('#bda88b', 0.22, 0.15, 1919);
@@ -46,6 +47,7 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
   const bath20Tile = createCheckeredBathTileTexture({ repeatX: 3.4, repeatY: 3.6 });
   const bath19Tile = createGridTileTexture({ baseHex: '#dde0e5', groutHex: '#9fa6b0', repeatX: 3.8, repeatY: 3.8 });
   const balconyTile = createGridTileTexture({ baseHex: '#cacdd1', groutHex: '#8d9096', repeatX: 4.5, repeatY: 3.5 });
+  const bathSubwayTex = createBathSubwayTileTexture({ repeatX: 4, repeatY: 2.2 });
 
   // PBR Materials (Physical clearcoat sheen on varnished hardwood & wainscoting)
   const matWood20 = new THREE.MeshPhysicalMaterial({
@@ -127,6 +129,14 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
   const matBrass = new THREE.MeshStandardMaterial({ color: '#c49642', roughness: 0.28, metalness: 0.85 });
   const matCeiling = new THREE.MeshStandardMaterial({ color: '#ebe4d8', roughness: 0.92 });
   const matWainscotWhite = new THREE.MeshStandardMaterial({ color: '#edeae6', roughness: 0.35 });
+  const matBathSubway = new THREE.MeshPhysicalMaterial({
+    map: bathSubwayTex.map,
+    bumpMap: bathSubwayTex.bumpMap,
+    bumpScale: 0.008,
+    roughness: 0.22,
+    clearcoat: 0.45,
+    clearcoatRoughness: 0.18,
+  });
   const matCarpetRunner = new THREE.MeshStandardMaterial({ color: '#6a2528', roughness: 0.92 });
   const matGlass = new THREE.MeshPhysicalMaterial({
     color: '#d8ebf2',
@@ -613,6 +623,10 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
   addBox(6.8, 0.06, 5.6, 4.4, CEIL_Y + 0.03, -0.8, matCeiling, { ceiling: true, shadow: false });
   addBox(4.0, 0.06, 4.9, 5.8, CEIL_Y + 0.03, -6.05, matCeiling, { ceiling: true, shadow: false });
   addBox(3.8, 0.06, 7.4, 9.7, CEIL_Y + 0.03, -1.9, matCeiling, { ceiling: true, shadow: false });
+  // Apt 20 Living Room Exposed Walnut Ceiling Beams
+  for (const bz of [-1.65, -4.25]) {
+    addBox(4.7, 0.16, 0.18, 5.45, 2.74, bz, matWalnut, { ceiling: true, shadow: false });
+  }
 
   addWallWithOpenings({ axis: 'x', fixedCoord: 2.0, start: 1.0, end: 3.1, mat: matPurpleWall, cutaway: true });
   addWallWithOpenings({ axis: 'z', fixedCoord: 3.1, start: 1.3, end: 2.0, mat: matPurpleWall, cutaway: true });
@@ -751,8 +765,28 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
     openings: [{ start: -5.1, end: -4.3, bottom: 0, top: 2.18 }],
   });
   addDoorCasing({ axis: 'z', fixedCoord: 3.8, start: -5.1, end: -4.3, top: 2.18, mat: matCreamTrim });
-  addBox(1.88, 1.05, 0.03, 2.8, 0.525, -5.91, matWainscotWhite, { shadow: false });
-  addBox(1.88, 1.05, 0.03, 2.8, 0.525, -3.69, matWainscotWhite, { shadow: false });
+  // 4-wall glazed subway tile wainscot + white molded cap rail
+  addBox(1.86, 1.12, 0.03, 2.8, 0.56, -5.91, matBathSubway, { shadow: false });
+  addBox(1.86, 0.045, 0.042, 2.8, 1.135, -5.905, matWainscotWhite, { shadow: false });
+  addBox(1.86, 1.12, 0.03, 2.8, 0.56, -3.69, matBathSubway, { shadow: false });
+  addBox(1.86, 0.045, 0.042, 2.8, 1.135, -3.695, matWainscotWhite, { shadow: false });
+  addBox(0.03, 1.04, 2.24, 1.89, 0.52, -4.8, matBathSubway, { shadow: false });
+  addBox(0.042, 0.045, 2.24, 1.895, 1.05, -4.8, matWainscotWhite, { shadow: false });
+  addBox(0.03, 1.12, 0.8, 3.71, 0.56, -5.52, matBathSubway, { shadow: false });
+  addBox(0.042, 0.045, 0.8, 3.705, 1.135, -5.52, matWainscotWhite, { shadow: false });
+  addBox(0.03, 1.12, 0.6, 3.71, 0.56, -3.98, matBathSubway, { shadow: false });
+  addBox(0.042, 0.045, 0.6, 3.705, 1.135, -3.98, matWainscotWhite, { shadow: false });
+  // Sheer lacy cafe curtain + brass rod on Apt 20 bathroom window
+  const bathCafeMat = new THREE.MeshStandardMaterial({ color: '#f5efe6', transparent: true, opacity: 0.78, roughness: 0.9, side: THREE.DoubleSide });
+  const bathCafeRod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.92, 8), matBrass);
+  bathCafeRod.rotation.x = Math.PI / 2;
+  bathCafeRod.position.set(1.88, 1.66, -4.825);
+  group.add(bathCafeRod);
+  for (let i = 0; i < 6; i++) {
+    const fold = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.028, 0.58, 8), bathCafeMat);
+    fold.position.set(1.89, 1.37, -5.18 + i * 0.14);
+    group.add(fold);
+  }
 
   // Apt 20 Bedrooms
   addWallWithOpenings({
@@ -862,6 +896,16 @@ export function buildArchitecture({ onTextureLoaded = null } = {}) {
   addDoubleHungWindow({ axis: 'z', fixedCoord: -5.4, start: -3.9, end: -3.15, bottom: 1.05, top: 2.25 });
   addWallWithOpenings({ axis: 'x', fixedCoord: -5.2, start: -5.4, end: -3.0, mat: matBath19Wall });
   addWallWithOpenings({ axis: 'z', fixedCoord: -3.0, start: -5.2, end: -2.8, mat: matBath19Wall });
+  // Apt 19 Glazed subway tile tub alcove wainscot + white venetian blinds
+  addBox(2.24, 1.18, 0.03, -4.2, 0.59, -5.11, matBathSubway, { shadow: false });
+  addBox(2.24, 0.04, 0.04, -4.2, 1.19, -5.105, matWainscotWhite, { shadow: false });
+  addBox(0.03, 1.18, 1.2, -5.31, 0.59, -4.52, matBathSubway, { shadow: false });
+  addBox(0.04, 0.04, 1.2, -5.305, 1.19, -4.52, matWainscotWhite, { shadow: false });
+  addBox(0.03, 1.18, 2.24, -3.09, 0.59, -4.0, matBathSubway, { shadow: false });
+  addBox(0.04, 0.04, 2.24, -3.095, 1.19, -4.0, matWainscotWhite, { shadow: false });
+  for (let s = 0; s < 10; s++) {
+    addBox(0.026, 0.012, 0.72, -5.32, 1.14 + s * 0.1, -3.525, matWainscotWhite, { shadow: false });
+  }
   addWallWithOpenings({ axis: 'x', fixedCoord: 3.3, start: -8.4, end: -4.8, mat: matApt19Wall, cutaway: true });
 
   addWallWithOpenings({

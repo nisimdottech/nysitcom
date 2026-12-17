@@ -1106,6 +1106,132 @@ export function createFramedArtTexture(variant = 'botanical') {
     ctx.fill();
     ctx.fillStyle = '#ad4232';
     ctx.fillRect(w / 2 - 8, 195, 16, 100);
+  } else if (variant === 'olympic') {
+    ctx.fillStyle = '#f5efe0';
+    ctx.fillRect(36, 36, w - 72, h - 72);
+    ctx.fillStyle = '#1b355e';
+    ctx.fillRect(48, 48, w - 96, 255);
+    // 5 interlocking Olympic rings
+    const ringColors = ['#2e77bc', '#f0b829', '#111111', '#289948', '#d93232'];
+    const ringPos = [
+      [w / 2 - 58, 152],
+      [w / 2, 152],
+      [w / 2 + 58, 152],
+      [w / 2 - 29, 184],
+      [w / 2 + 29, 184],
+    ];
+    ctx.lineWidth = 6;
+    ringPos.forEach(([rx, ry], idx) => {
+      ctx.strokeStyle = idx === 2 ? '#eef2f7' : ringColors[idx];
+      ctx.beginPath();
+      ctx.arc(rx, ry, 24, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.fillStyle = '#1b355e';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 24px Georgia, serif';
+    ctx.fillText('OLYMPIC GAMES', w / 2, 344);
+    ctx.fillStyle = '#a8362c';
+    ctx.font = 'bold 18px Georgia, serif';
+    ctx.fillText('PARIS · ARCHIVE', w / 2, 376);
+  } else if (variant === 'scarface') {
+    ctx.fillStyle = '#f2f0ea';
+    ctx.fillRect(32, 32, w - 64, h - 64);
+    // Iconic 1983 black/white diagonal split (graphic minimalism, zero face)
+    ctx.fillStyle = '#161618';
+    ctx.beginPath();
+    ctx.moveTo(w / 2, 44);
+    ctx.lineTo(w - 44, 44);
+    ctx.lineTo(w - 44, h - 108);
+    ctx.lineTo(w / 2, h - 108);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#b91e1a';
+    ctx.fillRect(44, h - 102, w - 88, 52);
+    ctx.fillStyle = '#fff8f0';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.fillText('SCARFACE', w / 2, h - 65);
+    ctx.fillStyle = '#8b1e1a';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('1983 · COLLECTOR PRINT', w / 2, 68);
+  } else if (variant === 'guinness') {
+    ctx.fillStyle = '#161412';
+    ctx.fillRect(34, 34, w - 68, h - 68);
+    ctx.strokeStyle = '#d4a644';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(46, 46, w - 92, h - 92);
+    ctx.fillStyle = '#f6efe0';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 32px Georgia, serif';
+    ctx.fillText('GUINNESS', w / 2, 118);
+    // Stylized golden Irish harp crest
+    ctx.strokeStyle = '#d4a644';
+    ctx.fillStyle = '#d4a644';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 42, 165);
+    ctx.quadraticCurveTo(w / 2 - 12, 238, w / 2 - 22, 315);
+    ctx.lineTo(w / 2 + 26, 315);
+    ctx.quadraticCurveTo(w / 2 + 48, 225, w / 2 - 42, 165);
+    ctx.stroke();
+    for (let s = -16; s <= 16; s += 8) {
+      ctx.beginPath();
+      ctx.moveTo(w / 2 + s, 195);
+      ctx.lineTo(w / 2 + s * 0.65, 312);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#d4a644';
+    ctx.font = 'bold 17px Georgia, serif';
+    ctx.fillText('ST. JAMES · DUBLIN', w / 2, 368);
+  } else if (variant === 'frenchFashion') {
+    ctx.fillStyle = '#f7eaec';
+    ctx.fillRect(36, 36, w - 72, h - 72);
+    ctx.strokeStyle = '#c898a2';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(48, 48, w - 96, h - 96);
+    // Stylized Parisian boutique dress-form silhouette
+    ctx.fillStyle = '#7e4858';
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 18, 155);
+    ctx.lineTo(w / 2 + 18, 155);
+    ctx.lineTo(w / 2 + 12, 212);
+    ctx.lineTo(w / 2 + 52, 328);
+    ctx.lineTo(w / 2 - 52, 328);
+    ctx.lineTo(w / 2 - 12, 212);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#5e3844';
+    ctx.textAlign = 'center';
+    ctx.font = 'italic 22px Georgia, serif';
+    ctx.fillText('Maison de Mode', w / 2, 108);
+    ctx.font = 'bold 14px Georgia, serif';
+    ctx.fillText('PARIS · HAUTE COUTURE', w / 2, 376);
+  } else if (variant === 'bathBotanical') {
+    ctx.fillStyle = '#f2edf6';
+    ctx.fillRect(36, 36, w - 72, h - 72);
+    ctx.strokeStyle = '#8b75a3';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(48, 48, w - 96, h - 96);
+    // Pressed lavender botanical stems
+    for (const dx of [-34, 0, 34]) {
+      ctx.strokeStyle = '#5a7a5c';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 + dx * 0.4, 345);
+      ctx.quadraticCurveTo(w / 2 + dx, 240, w / 2 + dx * 1.15, 132);
+      ctx.stroke();
+      for (let b = 0; b < 6; b++) {
+        ctx.fillStyle = b % 2 === 0 ? '#78579c' : '#9677b8';
+        ctx.beginPath();
+        ctx.ellipse(w / 2 + dx * 1.1 + (b % 2 === 0 ? -7 : 7), 132 + b * 17, 7, 10, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#4e3c62';
+    ctx.textAlign = 'center';
+    ctx.font = 'italic 19px Georgia, serif';
+    ctx.fillText('Lavandula · Herbier', w / 2, 392);
   } else {
     ctx.fillStyle = '#cc704d';
     ctx.beginPath();
@@ -1911,4 +2037,132 @@ export function createThrowPillowTexture(variant = 'berry') {
   ctx.globalAlpha = 1;
 
   return clampTex(canvas, true);
+}
+
+export function createShowerCurtainTexture(variant = 'floral') {
+  const size = 512;
+  const { canvas, ctx } = makeCanvas(size, size);
+  const rng = mulberry32(variant === 'floral' ? 7720 : 7719);
+
+  if (variant === 'floral') {
+    ctx.fillStyle = '#f3ece0';
+    ctx.fillRect(0, 0, size, size);
+
+    // Subtle woven linen weave
+    ctx.strokeStyle = 'rgba(180, 165, 145, 0.18)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < size; i += 8) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, size);
+      ctx.stroke();
+    }
+
+    // Scattered botanical flower clusters (rose, plum & sage)
+    const blooms = ['#b85872', '#7d5694', '#cf7a8e', '#d6a45a'];
+    for (let i = 0; i < 42; i++) {
+      const fx = 24 + rng() * (size - 48);
+      const fy = 24 + rng() * (size - 48);
+      const col = blooms[i % blooms.length];
+
+      // Sage leaves
+      ctx.fillStyle = '#5c7e5e';
+      for (const ang of [-0.6, 0.7, 2.3]) {
+        ctx.beginPath();
+        ctx.ellipse(fx + Math.cos(ang) * 14, fy + Math.sin(ang) * 14, 11, 5, ang, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Petals
+      ctx.fillStyle = col;
+      for (let p = 0; p < 5; p++) {
+        const a = (p / 5) * Math.PI * 2 + rng() * 0.3;
+        ctx.beginPath();
+        ctx.arc(fx + Math.cos(a) * 8, fy + Math.sin(a) * 8, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#f5dfa2';
+      ctx.beginPath();
+      ctx.arc(fx, fy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = '#eceef0';
+    ctx.fillRect(0, 0, size, size);
+    const stripeW = size / 8;
+    for (let i = 0; i < 8; i++) {
+      if (i % 2 === 1) {
+        ctx.fillStyle = '#5e7d9a';
+        ctx.fillRect(i * stripeW + 6, 0, stripeW - 18, size);
+        ctx.fillStyle = '#9db1c4';
+        ctx.fillRect(i * stripeW + stripeW - 9, 0, 5, size);
+      }
+    }
+  }
+
+  return toTexture(canvas, { repeatX: 1.5, repeatY: 1, srgb: true });
+}
+
+export function createWickerTexture() {
+  const size = 256;
+  const { canvas, ctx } = makeCanvas(size, size);
+  ctx.fillStyle = '#9b7348';
+  ctx.fillRect(0, 0, size, size);
+
+  const cell = 16;
+  for (let y = 0; y < size; y += cell) {
+    for (let x = 0; x < size; x += cell) {
+      const alt = ((x / cell) + (y / cell)) % 2 === 0;
+      ctx.fillStyle = alt ? '#be925e' : '#855f39';
+      ctx.fillRect(x + 1, y + 2, cell - 2, cell - 4);
+      ctx.fillStyle = 'rgba(42, 26, 12, 0.28)';
+      ctx.fillRect(x, y + cell - 2, cell, 2);
+      ctx.fillRect(x + cell - 2, y, 2, cell);
+    }
+  }
+
+  return toTexture(canvas, { repeatX: 2, repeatY: 2, srgb: true });
+}
+
+export function createBathSubwayTileTexture({
+  baseHex = '#f2ede6',
+  groutHex = '#9e95a3',
+  repeatX = 4,
+  repeatY = 2,
+} = {}) {
+  const size = 256;
+  const { canvas, ctx } = makeCanvas(size, size);
+  const { canvas: bumpCanvas, ctx: bCtx } = makeCanvas(size, size);
+
+  ctx.fillStyle = groutHex;
+  ctx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = '#484848';
+  bCtx.fillRect(0, 0, size, size);
+
+  const rows = 4;
+  const cols = 2;
+  const h = size / rows;
+  const w = size / cols;
+  const [br, bg, bb] = hexToRgb(baseHex);
+
+  for (let r = 0; r < rows; r++) {
+    const offset = r % 2 === 0 ? 0 : w * 0.5;
+    for (let c = -1; c <= cols; c++) {
+      const x = c * w + offset;
+      const y = r * h;
+      const tone = ((r * 7 + c * 11) % 7) - 3;
+      ctx.fillStyle = `rgb(${Math.min(255, br + tone)},${Math.min(255, bg + tone)},${Math.min(255, bb + tone)})`;
+      ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
+      // Soft top glaze highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(x + 4, y + 4, w - 8, 5);
+
+      bCtx.fillStyle = '#dcdcdc';
+      bCtx.fillRect(x + 3, y + 3, w - 6, h - 6);
+    }
+  }
+
+  return {
+    map: toTexture(canvas, { repeatX, repeatY, srgb: true }),
+    bumpMap: toTexture(bumpCanvas, { repeatX, repeatY, srgb: false }),
+  };
 }
