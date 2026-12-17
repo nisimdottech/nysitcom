@@ -49,6 +49,8 @@ export function createUI({
   let captionTimer = null;
   let activeViewIndex = 0;
 
+  if (aimEl) aimEl.hidden = true;
+
   // Single natural Welcome CTA + Enter/Space shortcut
   const enterBtn = document.getElementById('enter-btn');
   enterBtn?.addEventListener('click', () => onEnterFromWelcome());
@@ -189,7 +191,7 @@ export function createUI({
     document.body.classList.toggle('overhead-mode', isOverhead);
     legendWalk.hidden = isOverhead;
     legendOverhead.hidden = !isOverhead;
-    aimEl.hidden = isOverhead;
+    aimEl.hidden = isOverhead || !fpsBtn?.classList.contains('is-active');
     if (isOverhead) {
       promptEl.classList.remove('visible');
       setLocationZone('dollhouse');
@@ -206,6 +208,8 @@ export function createUI({
     if (!fpsBtn) return;
     fpsBtn.classList.toggle('is-active', active);
     fpsBtn.querySelector('.pill-label').textContent = active ? 'FPS On' : 'Free Look';
+    if (aimEl) aimEl.hidden = !active;
+    if (!active) promptEl.classList.remove('visible');
   }
 
   function setQualityMode(isUltra) {

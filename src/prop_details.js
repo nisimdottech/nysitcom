@@ -7,7 +7,7 @@ import {
   createFoosballPitchTexture,
   createUtensilCrockTexture,
   createSodaCanTexture,
-} from './textures.js?v=2';
+} from './textures.js?v=3';
 
 function makeBox(w, h, d, mat, parent, x = 0, y = 0, z = 0, castShadow = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);

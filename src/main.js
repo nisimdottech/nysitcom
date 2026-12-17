@@ -6,12 +6,12 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { AudioController } from './audio.js?v=2';
-import { TvController } from './tv.js?v=2';
-import { buildArchitecture } from './architecture.js?v=2';
-import { buildFurniture } from './furniture.js?v=2';
-import { createUI } from './ui.js?v=2';
-import { optimizeStaticGroup } from './optimize.js?v=2';
+import { AudioController } from './audio.js?v=3';
+import { TvController } from './tv.js?v=3';
+import { buildArchitecture } from './architecture.js?v=3';
+import { buildFurniture } from './furniture.js?v=3';
+import { createUI } from './ui.js?v=3';
+import { optimizeStaticGroup } from './optimize.js?v=3';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -271,8 +271,10 @@ function shortestAngleDiff(from, to) {
   return d;
 }
 
-function startCameraTransition(pos, lookAt, { seated = false, dur = 0.65, onArrive = null } = {}) {
-  const { yaw, pitch } = computeYawPitch(pos, lookAt);
+function startCameraTransition(pos, lookAt, { seated = false, dur = 0.65, onArrive = null, preserveLook = false } = {}) {
+  const { yaw, pitch } = preserveLook
+    ? { yaw: playerState.yaw, pitch: playerState.pitch }
+    : computeYawPitch(pos, lookAt);
   playerState.velX = 0;
   playerState.velZ = 0;
   playerState.transition = {
@@ -297,27 +299,13 @@ function walkToPoint(rawDest, lookAtVec = null, { onArrive = null } = {}) {
   resolveCollisions(dest);
   const dist = Math.hypot(dest.x - playerState.pos.x, dest.z - playerState.pos.z);
 
-  let look = lookAtVec;
-  if (!look) {
-    if (dist > 0.6) {
-      const dirX = (dest.x - playerState.pos.x) / dist;
-      const dirZ = (dest.z - playerState.pos.z) / dist;
-      look = new THREE.Vector3(dest.x + dirX * 2.5, EYE_HEIGHT - 0.16, dest.z + dirZ * 2.5);
-    } else {
-      look = new THREE.Vector3(
-        dest.x - Math.sin(playerState.yaw) * 2.5,
-        EYE_HEIGHT + Math.tan(playerState.pitch) * 2.5,
-        dest.z - Math.cos(playerState.yaw) * 2.5
-      );
-    }
-  }
-
   floorDestBeacon.position.set(dest.x, 0.018, dest.z);
   floorDestBeacon.visible = true;
-  const dur = THREE.MathUtils.clamp(dist / 3.4, 0.35, 0.95);
-  startCameraTransition(dest, look, {
+  const dur = THREE.MathUtils.clamp(dist / 2.0, 0.5, 1.25);
+  startCameraTransition(dest, lookAtVec || dest, {
     seated: false,
     dur,
+    preserveLook: !lookAtVec,
     onArrive: () => {
       floorDestBeacon.visible = false;
       onArrive?.();
@@ -788,7 +776,14 @@ function findInteractableFromHits(hits, maxDist = Infinity) {
 }
 
 function updateHoverRaycast() {
-  if (welcomeActive || !pointerOnCanvas || dragMode !== null || document.pointerLockElement === canvas) {
+  if (
+    welcomeActive ||
+    !pointerOnCanvas ||
+    dragMode !== null ||
+    document.pointerLockElement === canvas ||
+    ui?.isPopoverOpen() ||
+    playerState.transition !== null
+  ) {
     if (floorHoverRing.visible) {
       floorHoverRing.visible = false;
       needsRender = true;
@@ -796,12 +791,10 @@ function updateHoverRaycast() {
     if (hoveredTarget) {
       setHighlight(hoveredTarget, false);
       hoveredTarget = null;
-      canvas.style.cursor = dragMode !== null ? 'grabbing' : 'grab';
-      ui.setHoverTarget(null);
       needsRender = true;
-    } else if (dragMode !== null) {
-      ui.setHoverTarget(null);
     }
+    ui.setHoverTarget(null);
+    canvas.style.cursor = dragMode !== null && dragStarted ? 'grabbing' : ui?.isPopoverOpen() ? 'default' : 'grab';
     return;
   }
 
@@ -843,7 +836,7 @@ function updateHoverRaycast() {
 }
 
 function updateAimRaycast() {
-  if (welcomeActive || overheadState.active) {
+  if (welcomeActive || overheadState.active || document.pointerLockElement !== canvas) {
     if (aimTarget) {
       aimTarget = null;
       ui.setAimTarget(null);
@@ -874,10 +867,14 @@ let dragMode = null; // 'look' | 'orbit' | 'pan' | null
 let lastX = 0;
 let lastY = 0;
 let dragTravel = 0;
+let dragStarted = false;
+let popoverWasOpenOnDown = false;
 
 function clearTransientInput() {
   heldCodes.clear();
   dragMode = null;
+  dragStarted = false;
+  popoverWasOpenOnDown = false;
   canvas.classList.remove('is-dragging');
 }
 
@@ -893,6 +890,8 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
 
+  popoverWasOpenOnDown = Boolean(ui?.isPopoverOpen());
+
   if (overheadState.active) {
     if (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey)) dragMode = 'pan';
     else if (e.button === 0) dragMode = 'orbit';
@@ -906,6 +905,7 @@ canvas.addEventListener('pointerdown', (e) => {
   lastX = e.clientX;
   lastY = e.clientY;
   dragTravel = 0;
+  dragStarted = false;
   canvas.setPointerCapture?.(e.pointerId);
 });
 
@@ -918,8 +918,8 @@ canvas.addEventListener('pointermove', (e) => {
 
   if (document.pointerLockElement === canvas && !overheadState.active) {
     playerState.transition = null;
-    playerState.targetYaw -= e.movementX * 0.0022;
-    playerState.targetPitch = THREE.MathUtils.clamp(playerState.targetPitch - e.movementY * 0.0022, -1.22, 1.22);
+    playerState.targetYaw -= e.movementX * 0.0017;
+    playerState.targetPitch = THREE.MathUtils.clamp(playerState.targetPitch - e.movementY * 0.0017, -1.22, 1.22);
     needsRender = true;
     return;
   }
@@ -928,10 +928,12 @@ canvas.addEventListener('pointermove', (e) => {
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
     dragTravel += Math.hypot(dx, dy);
-    lastX = e.clientX;
-    lastY = e.clientY;
 
-    if (dragTravel >= 4) {
+    if (!dragStarted) {
+      if (dragTravel < 6) return;
+      dragStarted = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
       dismissPopoverAndBeacon();
       canvas.classList.add('is-dragging');
       playerState.transition = null;
@@ -941,11 +943,16 @@ canvas.addEventListener('pointermove', (e) => {
       }
       if (floorHoverRing.visible) floorHoverRing.visible = false;
       ui.setHoverTarget(null);
+      needsRender = true;
+      return;
     }
 
+    lastX = e.clientX;
+    lastY = e.clientY;
+
     if (dragMode === 'orbit') {
-      overheadState.targetYaw -= dx * 0.0065;
-      overheadState.targetPitch = THREE.MathUtils.clamp(overheadState.targetPitch + dy * 0.006, 0.25, 1.48);
+      overheadState.targetYaw -= dx * 0.0048;
+      overheadState.targetPitch = THREE.MathUtils.clamp(overheadState.targetPitch + dy * 0.0045, 0.25, 1.48);
     } else if (dragMode === 'pan') {
       const panScale = 0.018 / Math.max(0.55, overheadState.zoom);
       const cosY = Math.cos(overheadState.yaw);
@@ -961,9 +968,9 @@ canvas.addEventListener('pointermove', (e) => {
         6.0
       );
     } else {
-      // Natural FPS-consistent drag look
-      playerState.targetYaw -= dx * 0.0034;
-      playerState.targetPitch = THREE.MathUtils.clamp(playerState.targetPitch - dy * 0.0028, -1.18, 1.18);
+      // Calm Street-View / Matterport hand-grab drag look
+      playerState.targetYaw += dx * 0.0021;
+      playerState.targetPitch = THREE.MathUtils.clamp(playerState.targetPitch + dy * 0.0017, -1.15, 1.15);
     }
     needsRender = true;
     return;
@@ -1112,12 +1119,21 @@ function showContextPopoverForTarget(target, clientX, clientY) {
 
 function handlePointerEnd(e) {
   if (dragMode === null) return;
-  const wasPanOrLookClick = e.type === 'pointerup' && e.button === 0 && dragTravel < 8;
+  const wasPanOrLookClick = e.type === 'pointerup' && e.button === 0 && !dragStarted;
+  const hadPopoverOpen = popoverWasOpenOnDown;
   dragMode = null;
+  dragStarted = false;
+  popoverWasOpenOnDown = false;
   canvas.classList.remove('is-dragging');
   if (canvas.hasPointerCapture?.(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
 
   if (wasPanOrLookClick) {
+    if (hadPopoverOpen) {
+      dismissPopoverAndBeacon();
+      needsRender = true;
+      hoverDirty = true;
+      return;
+    }
     pointerNdc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     raycaster.setFromCamera(pointerNdc, activeCamera);
     const hits = raycaster.intersectObjects(overheadState.active ? allHitMeshes : rayTargets, false);
@@ -1211,7 +1227,7 @@ canvas.addEventListener(
   (e) => {
     if (welcomeActive) return;
     e.preventDefault();
-    const factor = e.deltaY > 0 ? -0.11 : 0.11;
+    const factor = THREE.MathUtils.clamp(e.deltaY, -100, 100) * -0.0012;
     if (overheadState.active) {
       overheadState.targetZoom = THREE.MathUtils.clamp(overheadState.targetZoom + factor, 0.55, 3.2);
     } else {
@@ -1388,7 +1404,7 @@ function stepWalk(dt, elapsed) {
   if (playerState.transition) {
     const tr = playerState.transition;
     tr.t = Math.min(1, tr.t + dt / tr.dur);
-    const ease = 1 - Math.pow(1 - tr.t, 3);
+    const ease = tr.t < 0.5 ? 4 * tr.t * tr.t * tr.t : 1 - Math.pow(-2 * tr.t + 2, 3) / 2;
     playerState.pos.lerpVectors(tr.fromPos, tr.toPos, ease);
     playerState.yaw = tr.fromYaw + shortestAngleDiff(tr.fromYaw, tr.toYaw) * ease;
     playerState.pitch = THREE.MathUtils.lerp(tr.fromPitch, tr.toPitch, ease);
@@ -1403,7 +1419,7 @@ function stepWalk(dt, elapsed) {
     moved = true;
   }
 
-  const lookSpeed = 1.9;
+  const lookSpeed = 1.25;
   if (heldCodes.has('ArrowLeft')) {
     playerState.transition = null;
     playerState.targetYaw += lookSpeed * dt;
@@ -1423,7 +1439,7 @@ function stepWalk(dt, elapsed) {
 
   // Smooth exponential look damping
   if (!playerState.transition) {
-    const lookAlpha = 1 - Math.exp(-24 * dt);
+    const lookAlpha = 1 - Math.exp(-18 * dt);
     const yawDiff = shortestAngleDiff(playerState.yaw, playerState.targetYaw);
     const pitchDiff = playerState.targetPitch - playerState.pitch;
     if (Math.abs(yawDiff) > 1e-4) {
@@ -1478,14 +1494,15 @@ function stepWalk(dt, elapsed) {
     const len = Math.hypot(fwdInput, rightInput);
     const nf = fwdInput / Math.max(1, len);
     const nr = rightInput / Math.max(1, len);
-    const speed = heldCodes.has('ShiftLeft') || heldCodes.has('ShiftRight') ? 3.5 : 2.15;
+    const speed = heldCodes.has('ShiftLeft') || heldCodes.has('ShiftRight') ? 3.0 : 1.85;
     desVX = (fwdX * nf + rightX * nr) * speed;
     desVZ = (fwdZ * nf + rightZ * nr) * speed;
   }
 
-  const accelAlpha = 1 - Math.exp(-15 * dt);
-  playerState.velX += (desVX - playerState.velX) * accelAlpha;
-  playerState.velZ += (desVZ - playerState.velZ) * accelAlpha;
+  const isStopping = desVX === 0 && desVZ === 0;
+  const velAlpha = 1 - Math.exp((isStopping ? -26 : -14) * dt);
+  playerState.velX += (desVX - playerState.velX) * velAlpha;
+  playerState.velZ += (desVZ - playerState.velZ) * velAlpha;
 
   if (Math.hypot(playerState.velX, playerState.velZ) > 0.006) {
     const stepX = playerState.velX * dt;

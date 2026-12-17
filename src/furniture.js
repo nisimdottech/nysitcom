@@ -1,6 +1,6 @@
-import { createFurnitureContext } from './furniture_helpers.js?v=2';
-import { populateApt20 } from './furniture_apt20.js?v=2';
-import { populateSharedHallwayAndApt19 } from './furniture_apt19.js?v=2';
+import { createFurnitureContext } from './furniture_helpers.js?v=3';
+import { populateApt20 } from './furniture_apt20.js?v=3';
+import { populateSharedHallwayAndApt19 } from './furniture_apt19.js?v=3';
 
 export function buildFurniture({
   tv20,

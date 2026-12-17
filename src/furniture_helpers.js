@@ -5,7 +5,7 @@ import {
   createContactShadowTexture,
   createLeafTexture,
   createDoorPanelTexture,
-} from './textures.js?v=2';
+} from './textures.js?v=3';
 
 export function createFurnitureContext({ audio, onCaption, onTextureLoaded = null }) {
   const group = new THREE.Group();
