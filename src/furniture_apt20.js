@@ -18,7 +18,7 @@ import {
   createWickerTexture,
   createCheckeredBathTileTexture,
   createGinghamTexture,
-} from './textures.js';
+} from './textures.js?v=2';
 import {
   buildDetailedStove,
   buildDetailedKettle,
@@ -31,7 +31,7 @@ import {
   buildKitchenShelfDishware,
   buildUtensilCrock,
   buildPaperTowelHolder,
-} from './prop_details.js';
+} from './prop_details.js?v=2';
 
 export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption, onBinoculars }) {
   const {

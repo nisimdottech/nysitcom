@@ -21,7 +21,7 @@ import {
   createThrowPillowTexture,
   createShowerCurtainTexture,
   createWickerTexture,
-} from './textures.js';
+} from './textures.js?v=2';
 import {
   buildDetailedMicrowave,
   buildDetailedStove,
@@ -34,7 +34,7 @@ import {
   buildTuftedPouf,
   buildDetailedSodaCan,
   buildPaperTowelHolder,
-} from './prop_details.js';
+} from './prop_details.js?v=2';
 
 export function populateSharedHallwayAndApt19(
   ctx,

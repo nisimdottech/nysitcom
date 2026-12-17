@@ -8,7 +8,7 @@ import {
   createCheckeredBathTileTexture,
   createGridTileTexture,
   createBathSubwayTileTexture,
-} from './textures.js';
+} from './textures.js?v=2';
 
 export const CEIL_Y = 2.95;
 const WALL_T = 0.14;

@@ -6,12 +6,12 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { AudioController } from './audio.js';
-import { TvController } from './tv.js';
-import { buildArchitecture } from './architecture.js';
-import { buildFurniture } from './furniture.js';
-import { createUI } from './ui.js';
-import { optimizeStaticGroup } from './optimize.js';
+import { AudioController } from './audio.js?v=2';
+import { TvController } from './tv.js?v=2';
+import { buildArchitecture } from './architecture.js?v=2';
+import { buildFurniture } from './furniture.js?v=2';
+import { createUI } from './ui.js?v=2';
+import { optimizeStaticGroup } from './optimize.js?v=2';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -671,8 +671,12 @@ ui = createUI({
   onEnterFromWelcome: () => {
     welcomeActive = false;
     ui.dismissWelcome();
-    audio.unlock();
-    audio.playWelcomeStrum();
+    try {
+      audio.unlock();
+      audio.playWelcomeStrum();
+    } catch {
+      // Audio playback must never block entering the scene
+    }
     selectView(0, { immediate: true });
     ui.showCaption('Welcome to the 5th floor! Click Door 19 (left) or Door 20 (right) to head inside.');
   },
