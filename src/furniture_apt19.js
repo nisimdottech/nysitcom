@@ -216,6 +216,29 @@ export function populateSharedHallwayAndApt19(
     },
   });
 
+  // Pre-War Hallway Doorbells (beside Doors 19 & 20), Cast-Iron Radiator & Ceiling Globe Pendant
+  for (const bx of [-0.92, 0.92]) {
+    const bellPlate = addStaticBox(0.014, 0.08, 0.044, bx, 1.26, 0.08, mats.brass);
+    const bellBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.016, 10), mats.creamTrim);
+    bellBtn.rotation.z = Math.PI / 2;
+    bellBtn.position.set(bx < 0 ? -0.91 : 0.91, 1.26, 0.08);
+    group.add(bellBtn);
+  }
+  const radMat = new THREE.MeshStandardMaterial({ color: '#c4b8a4', roughness: 0.55, metalness: 0.25 });
+  for (let i = 0; i < 8; i++) {
+    const fin = addRoundedBox(0.042, 0.56, 0.14, 0.012, 2, -0.22 + i * 0.062, 0.3, 2.52, radMat);
+    arch.southCutawayMeshes.push(fin);
+  }
+  const hGlobeRod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 8), mats.brass);
+  hGlobeRod.position.set(0, 2.83, 0.65);
+  const hGlobe = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 16, 12),
+    new THREE.MeshStandardMaterial({ color: '#fff6e4', emissive: '#ffd596', emissiveIntensity: 0.9, roughness: 0.35 })
+  );
+  hGlobe.position.set(0, 2.68, 0.65);
+  group.add(hGlobeRod, hGlobe);
+  arch.ceilingMeshes.push(hGlobeRod, hGlobe);
+
   // ==================== B. APT 19 FRONT DOOR & INTERACTIVE MAGNA DOODLE ====================
   const magnaTex0 = createMagnaDoodleTexture(0);
   const magnaMat = new THREE.MeshStandardMaterial({ map: magnaTex0, roughness: 0.4 });
@@ -320,6 +343,71 @@ export function populateSharedHallwayAndApt19(
   addCaseworkFronts({ x: -3.65, y: 0.36, z: 2.42, width: 0.84, height: 0.68, depth: 0.38, face: '-z', style: 'cabinets', cols: 2, mat: mats.walnut });
   createLampInteractable({ id: 'apt19-entry-lamp', name: 'Apt 19 Entry Lamp', x: -3.65, y: 0.72, z: 2.42, height: 0.38, baseColor: '#c97848' });
   addPottedPlant(-4.45, 2.35, 0.9);
+  // Entry Console Clutter (key dish, mail, blue baseball cap) + Wall Corded Phone + Mini Basketball Hoop + Chick & Duck's Cozy Nest Pen
+  const keyDish = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, 0.024, 14), mats.creamTrim);
+  keyDish.position.set(-3.92, 0.732, 2.38);
+  addStaticBox(0.15, 0.012, 0.1, -3.38, 0.726, 2.38, new THREE.MeshStandardMaterial({ color: '#ece6d8', roughness: 0.82 }));
+  const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), new THREE.MeshStandardMaterial({ color: '#2b558c', roughness: 0.85 }));
+  capDome.position.set(-3.36, 0.725, 2.5);
+  const capBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.008, 12, 1, false, -0.7, 1.4), new THREE.MeshStandardMaterial({ color: '#d8662c', roughness: 0.82 }));
+  capBrim.position.set(-3.36, 0.728, 2.5);
+  group.add(keyDish, capDome, capBrim);
+
+  // 90s Beige Wall-Mounted Corded Kitchen Phone beside Door 19 & Fridge
+  const wpBox = addRoundedBox(0.065, 0.22, 0.14, 0.012, 2, -1.095, 1.42, -0.14, mats.creamTrim);
+  const wpReceiver = addRoundedBox(0.044, 0.24, 0.052, 0.012, 2, -1.14, 1.42, -0.14, mats.creamTrim);
+
+  // Mini Indoor Basketball Hoop on East Wall + Floor Basketball
+  const hoopBoard = addStaticBox(0.024, 0.44, 0.6, -1.09, 2.04, 1.98, new THREE.MeshStandardMaterial({ color: '#f4f4f6', roughness: 0.35 }));
+  addStaticBox(0.01, 0.18, 0.24, -1.104, 1.98, 1.98, new THREE.MeshStandardMaterial({ color: '#cc362e', roughness: 0.4 }));
+  const hoopRim = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.012, 8, 20), new THREE.MeshStandardMaterial({ color: '#d85524', roughness: 0.35 }));
+  hoopRim.rotation.x = Math.PI / 2;
+  hoopRim.position.set(-1.24, 1.9, 1.98);
+  const hoopNet = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.135, 0.085, 0.24, 12, 1, true),
+    new THREE.MeshStandardMaterial({ color: '#f0efe9', roughness: 0.9, transparent: true, opacity: 0.72, wireframe: true })
+  );
+  hoopNet.position.set(-1.24, 1.78, 1.98);
+  const bBall = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 12), new THREE.MeshStandardMaterial({ color: '#c45824', roughness: 0.65 }));
+  bBall.position.set(-1.42, 0.115, 2.38);
+  group.add(hoopRim, hoopNet, bBall);
+  registerInteractable({
+    id: 'apt19-hoop',
+    name: 'Mini Basketball Hoop',
+    getActionLabel: () => 'Shoot a three-pointer',
+    hitMeshes: [hoopBoard, hoopRim, bBall],
+    focusPoint: new THREE.Vector3(-1.22, 1.85, 1.98),
+    onInteract: () => {
+      audio.playFoosball();
+      onCaption('Swish! Joey and Chandler settled rent chores over a quick indoor hoop shoot.');
+    },
+  });
+
+  // The Chick & the Duck's Cozy Nest Pen beside Breakfast Bar (ZERO animal faces)
+  const penGroup = new THREE.Group();
+  penGroup.position.set(-4.28, 0, 1.24);
+  group.add(penGroup);
+  for (const [px, pz, pw, pd] of [[0, -0.2, 0.52, 0.025], [0, 0.2, 0.52, 0.025], [-0.25, 0, 0.025, 0.42], [0.25, 0, 0.025, 0.42]]) {
+    addStaticBox(pw, 0.22, pd, px, 0.11, pz, mats.oak, false, penGroup);
+  }
+  const penStraw = addRoundedBox(0.46, 0.04, 0.36, 0.015, 2, 0, 0.02, 0, new THREE.MeshStandardMaterial({ color: '#dfc074', roughness: 0.96 }), false, penGroup);
+  const foodBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.045, 12), new THREE.MeshStandardMaterial({ color: '#4ea3a6', roughness: 0.35 }));
+  foodBowl.position.set(-0.1, 0.06, 0.06);
+  const waterBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.042, 12), mats.chrome);
+  waterBowl.position.set(0.11, 0.058, -0.04);
+  penGroup.add(foodBowl, waterBowl);
+  colliders.push({ minX: -4.58, maxX: -3.98, minZ: 0.98, maxZ: 1.5 });
+  registerInteractable({
+    id: 'chick-duck-pen',
+    name: "The Chick & the Duck's Corner",
+    getActionLabel: () => 'Check feeding bowls',
+    hitMeshes: [penStraw, foodBowl, waterBowl],
+    focusPoint: new THREE.Vector3(-4.28, 0.15, 1.24),
+    onInteract: () => {
+      audio.playChime();
+      onCaption("The Chick and the Duck's cozy spot — fresh feed and water bowls kept ready!");
+    },
+  });
 
   // L-Shaped Kitchenette
   addStaticBox(0.06, 1.7, 0.66, -1.87, 0.85, -0.78, mats.creamMetal, true);
@@ -603,6 +691,59 @@ export function populateSharedHallwayAndApt19(
 
   addStaticBox(0.46, 0.48, 0.46, -6.12, 0.24, 1.56, mats.glassBlue, true);
   createLampInteractable({ id: 'apt19-corner-lamp', name: 'Recliner Side Lamp', x: -5.52, y: 0, z: 2.45, height: 1.4, hasBasePole: true });
+
+  // Recliner Side Table Clutter (coasters, 2 green glass soda bottles, popcorn bowl & TV Guide stack)
+  const bottleGlassMat = new THREE.MeshPhysicalMaterial({ color: '#3b6b42', transparent: true, opacity: 0.84, roughness: 0.12 });
+  for (const [bx, bz] of [[-6.02, 1.46], [-6.22, 1.48]]) {
+    const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.028, 0.18, 12), bottleGlassMat);
+    bt.position.set(bx, 0.57, bz);
+    group.add(bt);
+  }
+  const popBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.06, 0.075, 14), new THREE.MeshStandardMaterial({ color: '#e6ded0', roughness: 0.38 }));
+  popBowl.position.set(-6.12, 0.52, 1.66);
+  const popPile = new THREE.Mesh(new THREE.SphereGeometry(0.078, 10, 8), new THREE.MeshStandardMaterial({ color: '#f3dfb0', roughness: 0.9 }));
+  popPile.scale.set(1, 0.42, 1);
+  popPile.position.set(-6.12, 0.555, 1.66);
+  addStaticBox(0.18, 0.018, 0.22, -5.96, 0.489, 1.64, new THREE.MeshStandardMaterial({ color: '#c43e36', roughness: 0.7 }));
+  group.add(popBowl, popPile);
+
+  // Iconic Mounted Cedar-Strip Wooden Canoe & Crossed Oars on Apt 19 South Wall (hides in Dollhouse view)
+  const canoeGroup = new THREE.Group();
+  canoeGroup.position.set(-6.45, 2.08, 3.06);
+  group.add(canoeGroup);
+  const matCedar = new THREE.MeshStandardMaterial({ color: '#9c5c34', roughness: 0.46 });
+  const canoeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 2.05, 14), matCedar);
+  canoeBody.rotation.z = Math.PI / 2;
+  canoeBody.scale.set(0.62, 1, 0.95);
+  const gunwale = addStaticBox(2.08, 0.032, 0.34, 0, 0.14, 0, mats.walnut, false, canoeGroup);
+  canoeGroup.add(canoeBody);
+  arch.southCutawayMeshes.push(canoeBody, gunwale);
+  for (const bx of [-0.65, 0.65]) {
+    const brk = addStaticBox(0.04, 0.16, 0.22, bx, -0.1, 0.08, mats.black, false, canoeGroup);
+    const oar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.45, 8), mats.oak);
+    oar.position.set(0, -0.42, 0.08);
+    oar.rotation.z = bx < 0 ? 1.18 : -1.18;
+    const blade = addStaticBox(0.32, 0.014, 0.1, bx < 0 ? -0.58 : 0.58, -0.68, 0.08, mats.oak, false, canoeGroup);
+    blade.rotation.z = bx < 0 ? -0.39 : 0.39;
+    canoeGroup.add(oar);
+    arch.southCutawayMeshes.push(brk, oar, blade);
+  }
+  registerInteractable({
+    id: 'apt19-canoe',
+    name: "Chandler & Joey's Canoe",
+    getActionLabel: () => 'Inspect canoe',
+    hitMeshes: [canoeBody, gunwale],
+    focusPoint: new THREE.Vector3(-6.45, 2.05, 3.06),
+    onInteract: () => {
+      audio.playChime();
+      onCaption("Their iconic cedar canoe — the only thing the thieves didn't fit out the door!");
+    },
+  });
+
+  // Apt 19 Iconic Bachelor Pad Wall Art (NYC Map above entry console, Knicks by Chandler door, French Wine north wall)
+  addFramedArt(createFramedArtTexture('nycMap'), 0.72, 0.56, -3.65, 1.54, 2.59, Math.PI, arch.southCutawayMeshes);
+  addFramedArt(createFramedArtTexture('knicks'), 0.48, 0.62, -8.3, 1.65, -1.78, Math.PI / 2);
+  addFramedArt(createFramedArtTexture('frenchWine'), 0.52, 0.68, -5.18, 1.65, -2.31, 0);
 
   // Joey's Homemade Wooden Entertainment Unit (open cubbies, books, cabinet doors & central TV bay)
   addContactShadow(-7.95, 0.95, 0.72, 2.25);

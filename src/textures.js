@@ -1232,6 +1232,117 @@ export function createFramedArtTexture(variant = 'botanical') {
     ctx.textAlign = 'center';
     ctx.font = 'italic 19px Georgia, serif';
     ctx.fillText('Lavandula · Herbier', w / 2, 392);
+  } else if (variant === 'nycMap') {
+    ctx.fillStyle = '#e7d9bc';
+    ctx.fillRect(34, 34, w - 68, h - 68);
+    // Hudson River strip along west edge
+    ctx.fillStyle = '#9bb2bd';
+    ctx.fillRect(34, 34, 72, h - 68);
+    // Manhattan street grid + angled Broadway
+    ctx.strokeStyle = 'rgba(110, 86, 56, 0.45)';
+    ctx.lineWidth = 2;
+    for (let x = 114; x < w - 42; x += 26) {
+      ctx.beginPath();
+      ctx.moveTo(x, 42);
+      ctx.lineTo(x, h - 90);
+      ctx.stroke();
+    }
+    for (let y = 52; y < h - 96; y += 22) {
+      ctx.beginPath();
+      ctx.moveTo(106, y);
+      ctx.lineTo(w - 42, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#9e3e2f';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(160, 44);
+    ctx.lineTo(255, h - 96);
+    ctx.stroke();
+    ctx.fillStyle = '#3a2a1a';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 17px Georgia, serif';
+    ctx.fillText('MANHATTAN · GREENWICH', w / 2, h - 54);
+  } else if (variant === 'frenchWine') {
+    ctx.fillStyle = '#f2e4c9';
+    ctx.fillRect(36, 36, w - 72, h - 68);
+    ctx.fillStyle = '#7a1f24';
+    ctx.fillRect(46, 46, w - 92, 68);
+    ctx.fillStyle = '#f8ecd4';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 26px Georgia, serif';
+    ctx.fillText('LES BONS VINS', w / 2, 90);
+    // Stylized Bordeaux bottle & goblet (zero face)
+    ctx.fillStyle = '#294028';
+    ctx.fillRect(w / 2 - 42, 195, 44, 138);
+    ctx.fillRect(w / 2 - 28, 152, 16, 48);
+    ctx.fillStyle = '#d6b45c';
+    ctx.fillRect(w / 2 - 38, 226, 36, 46);
+    ctx.fillStyle = '#8b2429';
+    ctx.beginPath();
+    ctx.arc(w / 2 + 42, 248, 24, 0, Math.PI);
+    ctx.fill();
+    ctx.fillRect(w / 2 + 39, 272, 6, 52);
+    ctx.fillRect(w / 2 + 24, 324, 36, 6);
+    ctx.fillStyle = '#4e1f1f';
+    ctx.font = 'bold 18px Georgia, serif';
+    ctx.fillText('BORDEAUX · FRANCE', w / 2, 378);
+  } else if (variant === 'clockFace') {
+    ctx.fillStyle = '#f6eedc';
+    ctx.fillRect(0, 0, w, h);
+    const cx = w / 2;
+    const cy = h / 2;
+    ctx.strokeStyle = '#3a2d22';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 155, 0, Math.PI * 2);
+    ctx.stroke();
+    const nums = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    ctx.fillStyle = '#2a2018';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 24px Georgia, serif';
+    nums.forEach((n, i) => {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      ctx.fillText(n, cx + Math.cos(a) * 122, cy + Math.sin(a) * 122);
+    });
+    // Hands fixed at 10:10
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx - 64, cy - 38);
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + 84, cy - 58);
+    ctx.stroke();
+  } else if (variant === 'decorativePlate') {
+    ctx.fillStyle = '#f7f5f0';
+    ctx.fillRect(0, 0, w, h);
+    const cx = w / 2;
+    const cy = h / 2;
+    ctx.strokeStyle = '#2f5894';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 156, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      ctx.fillStyle = '#3b6cb5';
+      ctx.beginPath();
+      ctx.ellipse(cx + Math.cos(a) * 72, cy + Math.sin(a) * 72, 26, 12, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#274c85';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     ctx.fillStyle = '#cc704d';
     ctx.beginPath();
@@ -2165,4 +2276,20 @@ export function createBathSubwayTileTexture({
     map: toTexture(canvas, { repeatX, repeatY, srgb: true }),
     bumpMap: toTexture(bumpCanvas, { repeatX, repeatY, srgb: false }),
   };
+}
+
+export function createGinghamTexture(colorHex = '#489a9c') {
+  const size = 256;
+  const { canvas, ctx } = makeCanvas(size, size);
+  const [r, g, b] = hexToRgb(colorHex);
+  ctx.fillStyle = '#f5f2ec';
+  ctx.fillRect(0, 0, size, size);
+
+  const cell = 16;
+  for (let i = 0; i < size; i += cell * 2) {
+    ctx.fillStyle = `rgba(${r},${g},${b},0.35)`;
+    ctx.fillRect(i, 0, cell, size);
+    ctx.fillRect(0, i, size, cell);
+  }
+  return toTexture(canvas, { repeatX: 2, repeatY: 1, srgb: true });
 }

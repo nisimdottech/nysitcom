@@ -17,6 +17,7 @@ import {
   createShowerCurtainTexture,
   createWickerTexture,
   createCheckeredBathTileTexture,
+  createGinghamTexture,
 } from './textures.js';
 import {
   buildDetailedStove,
@@ -251,6 +252,17 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   addStaticBox(0.62, 0.88, 1.18, 0, 0.44, 0, matTurquoise, false, diagGroup);
   addCaseworkFronts({ x: 0, y: 0.44, z: 0, width: 0.62, height: 0.84, depth: 1.18, face: '+x', style: 'doors', cols: 2, mat: matTurquoise, parent: diagGroup });
   addRoundedBox(0.66, 0.05, 1.22, 0.015, 2, 0, 0.905, 0, mats.oak, false, diagGroup);
+  // Turquoise gingham under-counter sink cafe curtain & brass rod
+  const ginghamMat = new THREE.MeshStandardMaterial({ map: createGinghamTexture('#489a9c'), roughness: 0.86 });
+  const gRod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.12, 8), mats.brass);
+  gRod.rotation.x = Math.PI / 2;
+  gRod.position.set(0.325, 0.84, 0);
+  diagGroup.add(gRod);
+  for (let i = 0; i < 8; i++) {
+    const fold = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.04, 0.78, 8), ginghamMat);
+    fold.position.set(0.325, 0.44, -0.49 + i * 0.14);
+    diagGroup.add(fold);
+  }
   buildDetailedSink({
     parent: diagGroup,
     x: 0.02,
@@ -310,6 +322,24 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   addStaticBox(0.76, 0.12, 0.68, 3.26, 1.66, -3.18, mats.creamMetal);
   addStaticBox(0.76, 0.12, 0.68, 3.26, 0.06, -3.18, mats.creamMetal);
   for (const sy of [0.46, 0.86, 1.24]) addStaticBox(0.64, 0.02, 0.56, 3.26, sy, -3.2, mats.creamMetal);
+
+  // Hanging Delft decorative ceramic plates & vintage brass wall clock above kitchen/fridge
+  const plateMat = new THREE.MeshStandardMaterial({ map: createFramedArtTexture('decorativePlate'), roughness: 0.25 });
+  for (const [px, py] of [[2.18, 1.92], [2.52, 2.08], [2.86, 1.92]]) {
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.105, 0.022, 18), plateMat);
+    plate.rotation.x = Math.PI / 2;
+    plate.position.set(px, py, -3.51);
+    group.add(plate);
+  }
+  const clockRim = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.032, 20), mats.brass);
+  clockRim.rotation.x = Math.PI / 2;
+  clockRim.position.set(3.26, 2.16, -3.5);
+  const clockFace = new THREE.Mesh(
+    new THREE.CircleGeometry(0.142, 20),
+    new THREE.MeshStandardMaterial({ map: createFramedArtTexture('clockFace'), roughness: 0.35 })
+  );
+  clockFace.position.set(3.26, 2.16, -3.482);
+  group.add(clockRim, clockFace);
 
   const fridgePivot = new THREE.Group();
   fridgePivot.userData.dynamic = true;
@@ -387,6 +417,26 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   );
   fruitBowl.position.set(3.65, 0.81, -1.55);
   group.add(dTableTop, dPed, fruitBowl);
+
+  // Hanging wrought-iron & frosted-glass chandelier over dining table (hides in Dollhouse view)
+  const chanRod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.72, 8), mats.black);
+  chanRod.position.set(3.65, 2.58, -1.55);
+  const chanHub = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.07, 12), mats.black);
+  chanHub.position.set(3.65, 2.2, -1.55);
+  const chanShadeMat = new THREE.MeshStandardMaterial({ color: '#fff4df', emissive: '#ffd596', emissiveIntensity: 0.85, roughness: 0.4, side: THREE.DoubleSide });
+  group.add(chanRod, chanHub);
+  arch.ceilingMeshes.push(chanRod, chanHub);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.4;
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 8), mats.black);
+    arm.rotation.z = Math.PI / 2;
+    arm.rotation.y = a;
+    arm.position.set(3.65 + Math.cos(a) * 0.17, 2.18, -1.55 - Math.sin(a) * 0.17);
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.032, 0.095, 12, 1, true), chanShadeMat);
+    cup.position.set(3.65 + Math.cos(a) * 0.32, 2.22, -1.55 - Math.sin(a) * 0.32);
+    group.add(arm, cup);
+    arch.ceilingMeshes.push(arm, cup);
+  }
   for (const [fx, fy, fz, fCol] of [
     [3.61, 0.85, -1.54, '#c8342a'],
     [3.69, 0.85, -1.58, '#e3882c'],
@@ -539,11 +589,48 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   addStaticBox(0.48, 0.54, 0.48, 5.18, 0.27, -0.05, mats.glassBlue, true);
   createLampInteractable({ id: 'apt20-sofa-s-lamp', name: 'Sofa South Lamp', x: 5.18, y: 0.54, z: -0.05, height: 0.4, baseColor: '#7ca4b0' });
 
-  // Coffee Table + Coaster & Mug
+  // Pottery Barn Apothecary Coffee Table (multi-drawer apron, brass cup pulls, slatted lower shelf, turquoise floral vase & pillar candles)
   addContactShadow(6.28, -1.35, 1.05, 1.05);
-  addRoundedBox(0.86, 0.05, 0.86, 0.018, 2, 6.28, 0.42, -1.35, mats.oak, true);
+  addRoundedBox(0.86, 0.045, 0.86, 0.015, 2, 6.28, 0.422, -1.35, mats.walnut, true);
+  addStaticBox(0.82, 0.13, 0.82, 6.28, 0.335, -1.35, mats.walnut);
+  addStaticBox(0.74, 0.022, 0.74, 6.28, 0.12, -1.35, mats.walnut);
+  for (const sideX of [-0.415, 0.415]) {
+    for (const dz of [-0.25, 0, 0.25]) {
+      addRoundedBox(0.016, 0.095, 0.22, 0.004, 2, 6.28 + sideX, 0.335, -1.35 + dz, mats.walnut);
+      addStaticBox(0.012, 0.014, 0.04, 6.28 + (sideX < 0 ? sideX - 0.01 : sideX + 0.01), 0.335, -1.35 + dz, mats.brass);
+    }
+  }
   for (const [lx, lz] of [[5.9, -1.72], [6.66, -1.72], [5.9, -0.98], [6.66, -0.98]]) {
-    addStaticBox(0.05, 0.42, 0.05, lx, 0.21, lz, mats.oak);
+    addStaticBox(0.05, 0.42, 0.05, lx, 0.21, lz, mats.walnut);
+  }
+  // Glazed turquoise vase with blooming stems + brass candle tray with 2 cream pillar candles
+  const tableVase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.048, 0.068, 0.16, 14),
+    new THREE.MeshStandardMaterial({ color: '#4ea3a6', roughness: 0.28 })
+  );
+  tableVase.position.set(6.08, 0.525, -1.52);
+  group.add(tableVase);
+  for (let f = 0; f < 5; f++) {
+    const a = (f / 5) * Math.PI * 2;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.12, 6), new THREE.MeshStandardMaterial({ color: '#48763e' }));
+    stem.position.set(6.08 + Math.cos(a) * 0.025, 0.64, -1.52 + Math.sin(a) * 0.025);
+    stem.rotation.z = -Math.cos(a) * 0.25;
+    const bloom = new THREE.Mesh(
+      new THREE.SphereGeometry(0.02, 8, 8),
+      new THREE.MeshStandardMaterial({ color: f % 2 === 0 ? '#e3b252' : '#d86e82', roughness: 0.7 })
+    );
+    bloom.position.set(6.08 + Math.cos(a) * 0.042, 0.695, -1.52 + Math.sin(a) * 0.042);
+    group.add(stem, bloom);
+  }
+  const candleTray = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.01, 16), mats.brass);
+  candleTray.position.set(6.46, 0.45, -1.12);
+  group.add(candleTray);
+  for (const [cx, cz, ch] of [[6.43, -1.14, 0.09], [6.49, -1.1, 0.065]]) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, ch, 10), new THREE.MeshStandardMaterial({ color: '#f3ebd8', roughness: 0.45 }));
+    c.position.set(cx, 0.455 + ch * 0.5, cz);
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.007, 6, 6), new THREE.MeshStandardMaterial({ color: '#ffdf88', emissive: '#ffaa38', emissiveIntensity: 1.5 }));
+    fl.position.set(cx, 0.465 + ch, cz);
+    group.add(c, fl);
   }
   const coaster = new THREE.Mesh(
     new THREE.CylinderGeometry(0.068, 0.068, 0.012, 16),
@@ -694,6 +781,8 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   });
 
   addFramedArt(jouetsTex, 0.78, 1.02, 7.71, 2.02, -1.65, -Math.PI / 2);
+  addFramedArt(createFramedArtTexture('cuisine'), 0.56, 0.72, 7.71, 1.72, -3.12, -Math.PI / 2);
+  addFramedArt(createFramedArtTexture('frenchWine'), 0.56, 0.72, 5.35, 1.66, 1.21, Math.PI, arch.southCutawayMeshes);
 
   // South Living Room Credenza + Detailed Vinyl Turntable + Floor Lamp
   createLampInteractable({ id: 'apt20-floor-lamp', name: 'Apt 20 Floor Lamp', x: 3.45, y: 0, z: 0.92, height: 1.54, hasBasePole: true });
@@ -720,6 +809,24 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   for (const [lx, lz] of [[5.95, -4.88], [6.95, -4.88], [5.95, -4.42], [6.95, -4.42]]) {
     addStaticBox(0.05, 0.74, 0.05, lx, 0.37, lz, mats.oak);
   }
+  // Writing desk accessories: green banker's lamp, pen cup + pencils, open notebook, envelopes, mini frame & wicker bin
+  const bBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.02, 14), mats.brass);
+  bBase.position.set(6.12, 0.775, -4.78);
+  const bPost = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.24, 8), mats.brass);
+  bPost.position.set(6.12, 0.89, -4.78);
+  const bShade = addRoundedBox(0.16, 0.065, 0.09, 0.02, 2, 6.12, 1.01, -4.74, new THREE.MeshStandardMaterial({ color: '#2b6b48', emissive: '#62b37d', emissiveIntensity: 0.35, roughness: 0.35 }));
+  const penCup = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.085, 12), new THREE.MeshStandardMaterial({ color: '#4ea3a6', roughness: 0.4 }));
+  penCup.position.set(6.72, 0.808, -4.76);
+  group.add(bBase, bPost, penCup);
+  for (const [px, pz, pc] of [[6.71, -4.76, '#e0c040'], [6.73, -4.75, '#4278b8'], [6.715, -4.775, '#c84842'], [6.735, -4.77, '#4c8c58']]) {
+    const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.13, 6), new THREE.MeshStandardMaterial({ color: pc }));
+    pen.position.set(px, 0.84, pz);
+    pen.rotation.z = (px - 6.72) * 8;
+    group.add(pen);
+  }
+  addStaticBox(0.24, 0.014, 0.18, 6.46, 0.772, -4.58, new THREE.MeshStandardMaterial({ color: '#f4efe4', roughness: 0.82 }));
+  addStaticBox(0.16, 0.012, 0.1, 6.78, 0.771, -4.56, new THREE.MeshStandardMaterial({ color: '#eae2d0', roughness: 0.8 }));
+  addStaticBox(0.2, 0.24, 0.18, 6.08, 0.12, -4.68, new THREE.MeshStandardMaterial({ map: createWickerTexture(), roughness: 0.88 }));
   const pinkChairMat = new THREE.MeshStandardMaterial({ color: '#c85e7c', roughness: 0.82 });
   addRoundedBox(0.42, 0.06, 0.42, 0.018, 2, 6.45, 0.45, -4.18, pinkChairMat);
   addRoundedBox(0.42, 0.06, 0.05, 0.015, 2, 6.45, 0.84, -3.99, pinkChairMat);
@@ -832,6 +939,51 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
   });
   addPottedPlant(7.65, -7.35, 0.9);
 
+  // Balcony Wrought-Iron Bistro Table + 2 Chairs + Terracotta Railing Flower Planters
+  const bTableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.025, 20), mats.black);
+  bTableTop.position.set(5.95, 0.72, -7.15);
+  const bTablePed = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.032, 0.7, 10), mats.black);
+  bTablePed.position.set(5.95, 0.36, -7.15);
+  const bTableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.024, 16), mats.black);
+  bTableBase.position.set(5.95, 0.012, -7.15);
+  group.add(bTableTop, bTablePed, bTableBase);
+  for (const [mx, mz, mc] of [[5.86, -7.12, '#e8dfd2'], [6.05, -7.18, '#4ea3a6']]) {
+    const bm = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.075, 12), new THREE.MeshStandardMaterial({ color: mc, roughness: 0.35 }));
+    bm.position.set(mx, 0.77, mz);
+    group.add(bm);
+  }
+  colliders.push({ minX: 5.62, maxX: 6.28, minZ: -7.48, maxZ: -6.82 });
+  for (const [cx, cz, rot] of [[5.52, -7.12, Math.PI / 2], [6.38, -7.12, -Math.PI / 2]]) {
+    const bcg = new THREE.Group();
+    bcg.position.set(cx, 0, cz);
+    bcg.rotation.y = rot;
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.024, 16), mats.black);
+    seat.position.y = 0.44;
+    const backArc = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.012, 8, 16, Math.PI), mats.black);
+    backArc.position.set(0, 0.74, -0.17);
+    bcg.add(seat, backArc);
+    for (const [lx, lz] of [[-0.12, -0.12], [0.12, -0.12], [-0.12, 0.12], [0.12, 0.12]]) {
+      addStaticBox(0.02, 0.44, 0.02, lx, 0.22, lz, mats.black, false, bcg);
+    }
+    group.add(bcg);
+  }
+  const terraMat = new THREE.MeshStandardMaterial({ color: '#a85738', roughness: 0.8 });
+  const leafPlMat = new THREE.MeshStandardMaterial({ color: '#457a3b', roughness: 0.75 });
+  for (const rx of [5.85, 7.25]) {
+    addRoundedBox(0.56, 0.16, 0.18, 0.02, 2, rx, 0.98, -7.74, terraMat);
+    for (let f = 0; f < 5; f++) {
+      const lx = rx - 0.2 + f * 0.1;
+      const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), leafPlMat);
+      tuft.position.set(lx, 1.09, -7.74);
+      const bloom = new THREE.Mesh(
+        new THREE.SphereGeometry(0.032, 8, 8),
+        new THREE.MeshStandardMaterial({ color: f % 2 === 0 ? '#d8546a' : '#e8be4c', roughness: 0.7 })
+      );
+      bloom.position.set(lx + 0.01, 1.15, -7.74);
+      group.add(tuft, bloom);
+    }
+  }
+
   // North Hallway, Secret Closet & Bath 20
   addStaticBox(0.75, 0.012, 2.8, 4.45, 0.006, -5.25, new THREE.MeshStandardMaterial({ color: '#e4dcce', roughness: 0.92 }));
   addRoundedBox(0.36, 0.44, 0.92, 0.02, 2, 4.02, 0.22, -5.5, matTurquoise, true);
@@ -855,16 +1007,45 @@ export function populateApt20(ctx, { tvController, audio, arch, onSit, onCaption
         : 'Shut the secret closet door before anyone notices!',
   });
 
-  const cardMat = new THREE.MeshStandardMaterial({ color: '#ad8656', roughness: 0.86 });
-  const cPalette = ['#bd5040', '#488c8e', '#d6b050', '#735799'];
-  for (let i = 0; i < 10; i++) {
-    const b = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24 + (i % 3) * 0.1, 0.24 + (i % 2) * 0.12, 0.24),
-      i % 2 === 0 ? cardMat : new THREE.MeshStandardMaterial({ color: cPalette[i % cPalette.length] })
-    );
-    b.position.set(4.15 + (i % 3) * 0.28, 0.16 + Math.floor(i / 3) * 0.28, -7.85 + (i % 2) * 0.35);
-    b.rotation.y = i * 0.35;
-    group.add(b);
+  // Monica's Secret Closet Chaotic Clutter (boxes w/ tape, suitcases, ironing board, canister vacuum, gift-wrap rolls, tennis racket & overloaded top shelf)
+  const cardMat = new THREE.MeshStandardMaterial({ color: '#b48a58', roughness: 0.86 });
+  const tapeMat = new THREE.MeshStandardMaterial({ color: '#d4b882', roughness: 0.55 });
+  for (const [bx, by, bz, bw, bh, bd, rot] of [
+    [4.12, 0.18, -7.98, 0.34, 0.36, 0.34, 0.18],
+    [4.14, 0.51, -8.0, 0.28, 0.3, 0.28, -0.22],
+    [4.56, 0.16, -8.1, 0.38, 0.32, 0.32, -0.14],
+    [4.54, 0.45, -8.12, 0.3, 0.26, 0.28, 0.32],
+    [4.6, 0.69, -8.08, 0.24, 0.22, 0.24, -0.4],
+  ]) {
+    const box = addStaticBox(bw, bh, bd, bx, by, bz, cardMat);
+    box.rotation.y = rot;
+    const tape = addStaticBox(bw * 0.98, 0.01, 0.045, bx, by + bh * 0.5 + 0.002, bz, tapeMat);
+    tape.rotation.y = rot;
+  }
+  // Vintage leather suitcases stacked on right
+  addRoundedBox(0.36, 0.16, 0.48, 0.025, 2, 4.78, 0.08, -7.92, new THREE.MeshStandardMaterial({ color: '#7a4b32', roughness: 0.65 }));
+  addRoundedBox(0.32, 0.14, 0.42, 0.025, 2, 4.76, 0.23, -7.94, new THREE.MeshStandardMaterial({ color: '#457678', roughness: 0.65 }));
+  // Leaning patterned ironing board against west closet wall
+  const ironBoard = addRoundedBox(0.1, 1.18, 0.34, 0.025, 2, 4.0, 0.6, -7.52, new THREE.MeshStandardMaterial({ color: '#d8d0c4', roughness: 0.8 }));
+  ironBoard.rotation.z = -0.12;
+  // Upright vacuum cleaner & hose
+  const vacBody = addRoundedBox(0.24, 0.34, 0.22, 0.04, 2, 4.82, 0.2, -7.45, new THREE.MeshStandardMaterial({ color: '#b53d38', roughness: 0.4 }));
+  const vacPole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.85, 8), mats.chrome);
+  vacPole.position.set(4.82, 0.65, -7.48);
+  group.add(vacPole);
+  // Gift-wrap rolls in corner bin & upper overloaded shelf
+  const wrapBin = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.32, 12), mats.creamTrim);
+  wrapBin.position.set(4.42, 0.16, -7.56);
+  group.add(wrapBin);
+  for (const [dx, wc] of [[-0.04, '#bd4858'], [0, '#4ea3a6'], [0.04, '#d8aa44']]) {
+    const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.65, 8), new THREE.MeshStandardMaterial({ color: wc, roughness: 0.5 }));
+    roll.position.set(4.42 + dx, 0.42, -7.56);
+    roll.rotation.z = dx * 2;
+    group.add(roll);
+  }
+  addStaticBox(1.12, 0.035, 0.44, 4.45, 1.65, -8.12, mats.creamTrim);
+  for (const [sx, sc] of [[4.05, '#bd5040'], [4.38, '#d6b050'], [4.72, '#735799']]) {
+    addRoundedBox(0.26, 0.22, 0.3, 0.02, 2, sx, 1.78, -8.12, new THREE.MeshStandardMaterial({ color: sc, roughness: 0.72 }));
   }
 
   createHingedDoor({
